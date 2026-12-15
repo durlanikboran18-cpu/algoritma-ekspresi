@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algoritma Ekspresi · Matematikten Kodlamaya</title>
+  <meta name="description" content="Nahit Boran'ın tren temalı interaktif portföyü: Matematikten Kodlamaya uzanan bir metro yolculuğu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Arka plan: hareketli ızgara ve ışık -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- ============ 1. GİRİŞ / KAYIT EKRANI ============ -->
+  <section id="screen-auth" class="screen active" aria-label="Giriş ve kayıt">
+    <div class="auth-wrap">
+      <div class="auth-brand">
+        <div class="logo-mark big"><span>∫</span></div>
+        <p class="eyebrow">Hat M∫ · Matematikten Kodlamaya</p>
+        <h1>Algoritma<br><span class="grad">Ekspresi</span></h1>
+        <p class="lead">Bir matematik istasyonundan kalkıp kod satırlarına uzanan bir metro hattı. Biletini al, trene bin, istediğin durakta in.</p>
+
+        <div class="ticket-stats">
+          <div><strong id="stat-passengers">0</strong><span>Kayıtlı yolcu</span></div>
+          <div><strong>6</strong><span>Durak</span></div>
+          <div><strong>∞</strong><span>Merak</span></div>
+        </div>
+
+        <div class="mini-line" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <b class="mini-train"></b>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="register" role="tab">Kayıt Ol</button>
+          <button class="tab" data-tab="login" role="tab">Giriş Yap</button>
+          <span class="tab-ink"></span>
+        </div>
+
+        <!-- Kayıt -->
+        <form id="form-register" class="auth-form active" autocomplete="off" novalidate>
+          <div class="ticket-head">
+            <span class="mono">YOLCU KARTI</span>
+            <span class="mono dim">No. <span id="ticket-no">0001</span></span>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Ad</span>
+              <input type="text" name="ad" maxlength="30" placeholder="Adın" required>
+            </label>
+            <label class="field">
+              <span>Soyad</span>
+              <input type="text" name="soyad" maxlength="30" placeholder="Soyadın" required>
+            </label>
+          </div>
+
+          <span class="field-label">Yolcu profili</span>
+          <div class="gender-pick">
+            <label class="gender-card">
+              <input type="radio" name="cinsiyet" value="erkek" checked>
+              <div class="gc-inner">
+                <div class="gc-avatar" data-avatar="erkek"></div>
+                <span>Erkek</span>
+              </div>
+            </label>
+            <label class="gender-card">
+              <input type="radio" name="cinsiyet" value="kadin">
+              <div class="gc-inner">
+                <div class="gc-avatar" data-avatar="kadin"></div>
+                <span>Kadın</span>
+              </div>
+            </label>
+          </div>
+
+          <p class="form-msg" id="register-msg" role="alert"></p>
+          <button type="submit" class="btn primary block">
+            Bileti Kes ve Perona Geç <span class="arrow">→</span>
+          </button>
+          <p class="hint">Zaten kartın var mı? <a href="#" data-switch="login">Giriş yap</a></p>
+        </form>
+
+        <!-- Giriş -->
+        <form id="form-login" class="auth-form" autocomplete="off" novalidate>
+          <div class="ticket-head">
+            <span class="mono">TURNİKE</span>
+            <span class="mono dim">Kartını okut</span>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Ad</span>
+              <input type="text" name="ad" maxlength="30" placeholder="Adın" required>
+            </label>
+            <label class="field">
+              <span>Soyad</span>
+              <input type="text" name="soyad" maxlength="30" placeholder="Soyadın" required>
+            </label>
+          </div>
+          <p class="form-msg" id="login-msg" role="alert"></p>
+          <button type="submit" class="btn primary block">
+            Turnikeden Geç <span class="arrow">→</span>
+          </button>
+          <p class="hint">Henüz kartın yok mu? <a href="#" data-switch="register">Kayıt ol</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. PERON (TREN BEKLEME) ============ -->
+  <section id="screen-platform" class="screen" aria-label="Peron">
+    <div class="station-wall">
+      <div class="station-sign">
+        <div class="sign-badge">M∫</div>
+        <div>
+          <small>KALKIŞ PERONU</small>
+          <strong>Sıfır Noktası</strong>
+        </div>
+      </div>
+      <div class="departure-board">
+        <div class="db-row head"><span>HAT</span><span>YÖN</span><span>DURUM</span></div>
+        <div class="db-row"><span class="db-line">M∫</span><span>Matematikten Kodlamaya</span><span id="db-status" class="blink">YAKLAŞIYOR</span></div>
+      </div>
+      <div class="wall-lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="track-zone">
+      <div class="train" id="platform-train" aria-hidden="true">
+        <div class="car">
+          <div class="car-windows"><i></i><i></i><i></i></div>
+          <div class="car-door"><b></b><b></b></div>
+          <div class="car-windows"><i></i><i></i><i></i></div>
+          <div class="car-stripe"></div>
+        </div>
+        <div class="car lead">
+          <div class="car-windows"><i></i><i></i></div>
+          <div class="car-door main-door"><b></b><b></b></div>
+          <div class="car-windows"><i></i><i></i></div>
+          <div class="car-stripe"></div>
+          <div class="car-nose"><span class="headlight"></span><span class="dest">M∫ · KODLAMA</span></div>
+        </div>
+      </div>
+      <div class="rails" aria-hidden="true"></div>
+    </div>
+
+    <div class="platform-floor">
+      <div class="safety-line" aria-hidden="true"></div>
+      <div class="passengers" id="passengers"></div>
+    </div>
+
+    <div class="platform-ui">
+      <p class="announce" id="platform-announce">Sayın yolcularımız, Algoritma Ekspresi peronumuza yaklaşmaktadır…</p>
+      <button class="btn primary" id="btn-board" disabled>Trene Bin <span class="arrow">→</span></button>
+    </div>
+  </section>
+
+  <!-- ============ 3. YOLCULUK ============ -->
+  <section id="screen-journey" class="screen" aria-label="Yolculuk">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark"><span>∫</span></div>
+        <div>
+          <strong>Algoritma Ekspresi</strong>
+          <small>Hat M∫ · Matematikten Kodlamaya</small>
+        </div>
+      </div>
+      <div class="led" aria-live="polite">
+        <span class="led-dot"></span>
+        <div class="led-track"><span id="led-text">Kapılar kapanıyor…</span></div>
+      </div>
+      <div class="user-chip">
+        <div class="uc-avatar" id="uc-avatar"></div>
+        <div class="uc-info">
+          <strong id="uc-name">Yolcu</strong>
+          <small id="uc-role">Yolcu</small>
+        </div>
+        <button class="icon-btn" id="btn-logout" title="Çıkış yap" aria-label="Çıkış yap">⏻</button>
+      </div>
+    </header>
+
+    <!-- Hat haritası -->
+    <nav class="line-map" aria-label="Duraklar">
+      <div class="lm-inner">
+        <div class="lm-rail"><div class="lm-progress" id="lm-progress"></div></div>
+        <div class="lm-train" id="lm-train" aria-hidden="true"><span></span></div>
+        <ol class="lm-stations" id="lm-stations"></ol>
+      </div>
+    </nav>
+
+    <!-- Sahne: Pencere + kapılar + içerik -->
+    <main class="stage" id="stage">
+      <div class="window-view" id="window-view" aria-hidden="true">
+        <div class="wv-sky"></div>
+        <div class="wv-far"></div>
+        <div class="wv-mid"></div>
+        <div class="wv-poles"></div>
+        <div class="wv-speed"></div>
+        <div class="wv-glass"></div>
+        <div class="wv-caption">
+          <small>SONRAKİ DURAK</small>
+          <strong id="wv-next">Hakkımda</strong>
+          <span id="wv-eta" class="mono">• • •</span>
+        </div>
+      </div>
+
+      <div class="station-content" id="station-content"></div>
+
+      <div class="doors" id="doors" aria-hidden="true">
+        <div class="door left"><span class="door-glass"></span><span class="door-label">M∫</span></div>
+        <div class="door right"><span class="door-glass"></span><span class="door-label">M∫</span></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
