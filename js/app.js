@@ -40,7 +40,9 @@
         ...options,
         headers: {
           apikey: this.key,
-          Authorization: `Bearer ${this.key}`,
+          // Eski "anon" JWT anahtarları Authorization başlığı da ister;
+          // yeni "sb_publishable_" anahtarları yalnızca apikey ile çalışır.
+          ...(this.key.startsWith("eyJ") ? { Authorization: `Bearer ${this.key}` } : {}),
           "Content-Type": "application/json",
           ...(options.headers || {})
         }
