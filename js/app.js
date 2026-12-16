@@ -22,16 +22,64 @@
       .map((w) => w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR"))
       .join(" ");
 
-  /* ---------------- Depolama (topluluk) ---------------- */
+  /* ---------------- Depolama (topluluk) ----------------
+     Supabase ayarlıysa (js/config.js) kayıtlar veritabanında,
+     değilse tarayıcının localStorage alanında tutulur.
+     ------------------------------------------------------ */
   const KEY_USERS = "ae_users_v1";
+  const KEY_CACHE = "ae_remote_cache_v1";
   const KEY_SESSION = "ae_session_v1";
+  const KEY_VISITED = "ae_visited_v1";
+
+  const Remote = {
+    url: (typeof SUPABASE_URL === "string" ? SUPABASE_URL : "").replace(/\/+$/, ""),
+    key: typeof SUPABASE_ANON_KEY === "string" ? SUPABASE_ANON_KEY : "",
+    get enabled() { return Boolean(this.url && this.key); },
+    async request(path, options = {}) {
+      const res = await fetch(`${this.url}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          apikey: this.key,
+          Authorization: `Bearer ${this.key}`,
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const err = new Error((data && data.message) || `HTTP ${res.status}`);
+        err.code = data && data.message;
+        throw err;
+      }
+      return data;
+    },
+    rpc(name, body) {
+      return this.request(`rpc/${name}`, { method: "POST", body: JSON.stringify(body) });
+    }
+  };
+
+  const fromRow = (r) => ({
+    id: r.id,
+    ad: r.ad,
+    soyad: r.soyad,
+    cinsiyet: r.cinsiyet,
+    ticket: String(r.bilet_no).padStart(4, "0"),
+    createdAt: r.kayit_tarihi
+  });
+
+  const readJSON = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  };
 
   const Store = {
+    remote: Remote.enabled,
+    listKey() { return this.remote ? KEY_CACHE : KEY_USERS; },
     users() {
-      try { return JSON.parse(localStorage.getItem(KEY_USERS)) || []; }
-      catch { return []; }
+      const visited = readJSON(KEY_VISITED, {});
+      return readJSON(this.listKey(), []).map((u) => ({ ...u, visited: visited[u.id] || u.visited || [] }));
     },
-    save(list) { localStorage.setItem(KEY_USERS, JSON.stringify(list)); },
+    save(list) { localStorage.setItem(this.listKey(), JSON.stringify(list)); },
     current() {
       const id = localStorage.getItem(KEY_SESSION);
       return this.users().find((u) => u.id === id) || null;
@@ -40,14 +88,64 @@
     find(ad, soyad) {
       return this.users().find((u) => norm(u.ad) === norm(ad) && norm(u.soyad) === norm(soyad));
     },
-    add(user) {
-      const list = this.users();
+    upsertLocal(user) {
+      const list = readJSON(this.listKey(), []).filter((u) => u.id !== user.id);
       list.push(user);
       this.save(list);
     },
     update(id, patch) {
-      const list = this.users().map((u) => (u.id === id ? { ...u, ...patch } : u));
-      this.save(list);
+      if (patch.visited) {
+        const visited = readJSON(KEY_VISITED, {});
+        visited[id] = patch.visited;
+        localStorage.setItem(KEY_VISITED, JSON.stringify(visited));
+      }
+    },
+
+    /** Topluluk listesini veritabanından tazeler. */
+    async refresh() {
+      if (!this.remote) return;
+      try {
+        const rows = await Remote.request(
+          "yolcular?select=id,ad,soyad,cinsiyet,bilet_no,kayit_tarihi&order=kayit_tarihi.asc&limit=500"
+        );
+        this.save(rows.map(fromRow));
+      } catch (e) {
+        console.warn("Yolcu listesi alınamadı:", e);
+      }
+    },
+
+    /** Yeni yolcu kaydı. Aynı isim varsa "EXISTS" hatası fırlatır. */
+    async register(ad, soyad, cinsiyet) {
+      if (this.remote) {
+        const row = await Remote.rpc("yolcu_kayit", { p_ad: ad, p_soyad: soyad, p_cinsiyet: cinsiyet });
+        const user = fromRow(row);
+        this.upsertLocal(user);
+        return user;
+      }
+      if (this.find(ad, soyad)) { const e = new Error("EXISTS"); e.code = "EXISTS"; throw e; }
+      const user = {
+        id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        ad, soyad, cinsiyet,
+        ticket: String(this.users().length + 1).padStart(4, "0"),
+        createdAt: new Date().toISOString()
+      };
+      this.upsertLocal(user);
+      return user;
+    },
+
+    /** Ad + soyad ile giriş. Bulunamazsa null döner. */
+    async login(ad, soyad) {
+      if (this.remote) {
+        try {
+          const user = fromRow(await Remote.rpc("yolcu_giris", { p_ad: ad, p_soyad: soyad }));
+          this.upsertLocal(user);
+          return user;
+        } catch (e) {
+          if (e.code === "NOT_FOUND") return null;
+          throw e;
+        }
+      }
+      return this.find(ad, soyad) || null;
     }
   };
 
@@ -87,7 +185,7 @@
 
     refreshAuthStats();
 
-    $("#form-register").addEventListener("submit", (e) => {
+    $("#form-register").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
       const ad = f.ad.value, soyad = f.soyad.value;
@@ -98,38 +196,50 @@
       if (!ad.trim() || !soyad.trim()) return showMsg(msg, "Lütfen ad ve soyadını yaz.");
       if (!valid.test(ad.trim()) || !valid.test(soyad.trim()))
         return showMsg(msg, "Ad ve soyad yalnızca harflerden oluşmalı.");
-      if (Store.find(ad, soyad))
-        return showMsg(msg, "Bu isimle bir yolcu kartı zaten var. Giriş yapabilirsin.");
 
-      const users = Store.users();
-      const user = {
-        id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        ad: cap(ad),
-        soyad: cap(soyad),
-        cinsiyet,
-        ticket: String(users.length + 1).padStart(4, "0"),
-        createdAt: new Date().toISOString(),
-        visited: []
-      };
-      Store.add(user);
-      Store.setSession(user.id);
-      f.reset();
-      toast(`Hoş geldin ${user.ad}! Yolcu kartın hazır.`);
-      goPlatform();
+      const btn = f.querySelector("button[type=submit]");
+      setBusy(btn, true);
+      try {
+        const user = await Store.register(cap(ad), cap(soyad), cinsiyet);
+        Store.setSession(user.id);
+        f.reset();
+        toast(`Hoş geldin ${user.ad}! Yolcu kartın hazır.`);
+        goPlatform();
+      } catch (err) {
+        if (err.code === "EXISTS") showMsg(msg, "Bu isimle bir yolcu kartı zaten var. Giriş yapabilirsin.");
+        else showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
+        console.error(err);
+      } finally {
+        setBusy(btn, false);
+      }
     });
 
-    $("#form-login").addEventListener("submit", (e) => {
+    $("#form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.target;
       const msg = $("#login-msg");
       if (!f.ad.value.trim() || !f.soyad.value.trim()) return showMsg(msg, "Lütfen ad ve soyadını yaz.");
-      const user = Store.find(f.ad.value, f.soyad.value);
-      if (!user) return showMsg(msg, "Bu isimle kayıtlı yolcu bulunamadı. Önce kayıt olmalısın.");
-      Store.setSession(user.id);
-      f.reset();
-      toast(`Tekrar hoş geldin ${user.ad}!`);
-      goPlatform();
+      const btn = f.querySelector("button[type=submit]");
+      setBusy(btn, true);
+      try {
+        const user = await Store.login(f.ad.value, f.soyad.value);
+        if (!user) return showMsg(msg, "Bu isimle kayıtlı yolcu bulunamadı. Önce kayıt olmalısın.");
+        Store.setSession(user.id);
+        f.reset();
+        toast(`Tekrar hoş geldin ${user.ad}!`);
+        goPlatform();
+      } catch (err) {
+        showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
+        console.error(err);
+      } finally {
+        setBusy(btn, false);
+      }
     });
+  }
+
+  function setBusy(btn, busy) {
+    btn.disabled = busy;
+    btn.classList.toggle("busy", busy);
   }
 
   function showMsg(el, text) {
@@ -164,6 +274,7 @@
     status.classList.add("blink");
     announce.textContent = `Sayın ${me.ad} ${me.soyad}, Algoritma Ekspresi peronumuza yaklaşmaktadır. Lütfen sarı çizginin gerisinde bekleyiniz.`;
 
+    await Store.refresh();
     renderPassengers(me);
 
     await wait(T(500));
@@ -675,5 +786,9 @@
   initAuth();
   $("#btn-board").addEventListener("click", board);
   $("#btn-logout").addEventListener("click", logout);
-  if (Store.current()) goPlatform();
+  (async () => {
+    await Store.refresh();
+    refreshAuthStats();
+    if (Store.current()) goPlatform();
+  })();
 })();
