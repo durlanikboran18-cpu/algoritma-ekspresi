@@ -12,7 +12,7 @@ const OWNER = {
 };
 
 // Futbol sitesinin adresi. Boş bırakılırsa kart ve resim tıklanamaz.
-const PITCHLAB_URL = "";
+const PITCHLAB_URL = "https://durlanikboran18-cpu.github.io/pitchlab/";
 
 const STATIONS = [
   {
