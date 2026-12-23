@@ -7,14 +7,26 @@
   <meta name="description" content="Nahit Boran'ın tren temalı interaktif portföyü: Matematikten Kodlamaya uzanan bir metro yolculuğu.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 
-  <!-- Arka plan: hareketli ızgara ve ışık -->
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow" aria-hidden="true"></div>
+  <!-- Simgeler: lucide.dev (ISC lisansı); futbol topu bu site için çizildi -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4a2 2 0 0 1 1.3-2.5l13.5-4a2 2 0 0 1 2.5 1.3zM6.2 5.3l3.1 3.9M12.4 3.4l3.1 4M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 7.5 4.3 3.1-1.6 5H9.3l-1.6-5zM12 7.5V2M16.3 10.6l5.2-1.7M14.7 15.6l3.2 4.4M9.3 15.6 6.1 20M7.7 10.6 2.5 8.9"/></symbol>
+  </svg>
 
   <!-- ============ 1. GİRİŞ / KAYIT EKRANI ============ -->
   <section id="screen-auth" class="screen active" aria-label="Giriş ve kayıt">
@@ -32,23 +44,22 @@
         </div>
 
         <div class="mini-line" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i>
-          <b class="mini-train"></b>
+          <i>Hakkımda</i><i>Projeler</i><i>Yetenekler</i><i>İletişim</i><i>Örnek Proje</i><i>Son Durak</i>
         </div>
       </div>
 
       <div class="auth-card">
         <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="register" role="tab">Kayıt Ol</button>
-          <button class="tab" data-tab="login" role="tab">Giriş Yap</button>
+          <button class="tab active" data-tab="register" role="tab">Kayıt ol</button>
+          <button class="tab" data-tab="login" role="tab">Giriş yap</button>
           <span class="tab-ink"></span>
         </div>
 
         <!-- Kayıt -->
         <form id="form-register" class="auth-form active" autocomplete="off" novalidate>
           <div class="ticket-head">
-            <span class="mono">YOLCU KARTI</span>
-            <span class="mono dim">No. <span id="ticket-no">0001</span></span>
+            <span>Yolcu kartı</span>
+            <span class="dim">No. <span id="ticket-no">0001</span></span>
           </div>
           <div class="field-row">
             <label class="field">
@@ -87,7 +98,7 @@
 
           <p class="form-msg" id="register-msg" role="alert"></p>
           <button type="submit" class="btn primary block">
-            Bileti Kes ve Perona Geç <span class="arrow">→</span>
+            Bileti kes ve perona geç <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg>
           </button>
           <p class="hint">Zaten kartın var mı? <a href="#" data-switch="login">Giriş yap</a></p>
         </form>
@@ -95,8 +106,8 @@
         <!-- Giriş -->
         <form id="form-login" class="auth-form" autocomplete="off" novalidate>
           <div class="ticket-head">
-            <span class="mono">TURNİKE</span>
-            <span class="mono dim">Kartını okut</span>
+            <span>Turnike</span>
+            <span class="dim">Kartını okut</span>
           </div>
           <div class="field-row">
             <label class="field">
@@ -110,7 +121,7 @@
           </div>
           <p class="form-msg" id="login-msg" role="alert"></p>
           <button type="submit" class="btn primary block">
-            Turnikeden Geç <span class="arrow">→</span>
+            Turnikeden geç <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg>
           </button>
           <p class="hint">Henüz kartın yok mu? <a href="#" data-switch="register">Kayıt ol</a></p>
         </form>
@@ -125,7 +136,7 @@
       <div class="station-sign">
         <div class="sign-badge">M∫</div>
         <div>
-          <small>KALKIŞ PERONU</small>
+          <small>Kalkış peronu</small>
           <strong>Sıfır Noktası</strong>
         </div>
       </div>
@@ -161,10 +172,10 @@
     </div>
 
     <div class="platform-ui">
-      <p class="announce" id="platform-announce">Sayın yolcularımız, Algoritma Ekspresi peronumuza yaklaşmaktadır…</p>
+      <p class="announce"><svg class="ico" aria-hidden="true"><use href="#i-sound"/></svg><span id="platform-announce">Sayın yolcularımız, Algoritma Ekspresi peronumuza yaklaşmaktadır…</span></p>
       <div class="platform-actions">
-        <button class="btn ghost" id="btn-avatar" type="button" disabled>Profilimi Düzenle</button>
-        <button class="btn primary" id="btn-board" disabled>Trene Bin <span class="arrow">→</span></button>
+        <button class="btn ghost" id="btn-avatar" type="button" disabled>Profilimi düzenle</button>
+        <button class="btn primary" id="btn-board" disabled>Trene bin <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
     </div>
   </section>
@@ -189,7 +200,7 @@
           <strong id="uc-name">Yolcu</strong>
           <small id="uc-role">Yolcu</small>
         </div>
-        <button class="btn sm logout-btn" id="btn-logout" type="button"><span aria-hidden="true">⏻</span> Çıkış Yap</button>
+        <button class="btn sm logout-btn" id="btn-logout" type="button"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> Çıkış yap</button>
       </div>
     </header>
 
@@ -213,9 +224,9 @@
         <div class="wv-city" id="wv-city"></div>
         <div class="wv-glass"></div>
         <div class="wv-caption">
-          <small>SONRAKİ DURAK</small>
+          <small>Sonraki durak</small>
           <strong id="wv-next">Hakkımda</strong>
-          <span id="wv-eta" class="mono">• • •</span>
+          <span id="wv-eta">• • •</span>
         </div>
       </div>
 
@@ -261,12 +272,12 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="assets/metro/model.js?v=13" defer></script>
-  <script src="assets/metro/ankara.js?v=13" defer></script>
-  <script src="js/metro3d.js?v=13" defer></script>
-  <script src="js/config.js?v=13"></script>
-  <script src="js/data.js?v=13"></script>
-  <script src="js/avatar.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="assets/metro/model.js?v=15" defer></script>
+  <script src="assets/metro/ankara.js?v=15" defer></script>
+  <script src="js/metro3d.js?v=15" defer></script>
+  <script src="js/config.js?v=15"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/avatar.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

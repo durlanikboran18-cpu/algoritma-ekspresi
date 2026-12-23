@@ -52,7 +52,7 @@ const STATIONS = [
     no: "05",
     title: "Örnek Proje",
     alias: "PitchLab Stadyumu",
-    symbol: "⚽",
+    symbol: "i-ball",
     color: "#afe0e7"
   },
   {
@@ -97,7 +97,7 @@ const CONTENT = {
       text:
         "Futbol ve futbolcular hakkında kapsamlı bir web sitesi geliştiriyorum. Geliştirme aşamasında; tamamlandığında yayınlamayı planlıyorum.",
       stack: ["HTML", "CSS", "JavaScript", "Python"],
-      icon: "⚽",
+      icon: "i-ball",
       url: PITCHLAB_URL
     },
     {
@@ -116,7 +116,7 @@ const CONTENT = {
       text:
         "Daha önce 4 sezon ve 60 bölümden oluşan bir sitcom dizisi yazdım. Şimdi bu evreni hikâyeli bir oyuna dönüştürmeye karar verdim.",
       stack: ["Senaryo", "Oyun Tasarımı", "4 Sezon", "60 Bölüm"],
-      icon: "🎬"
+      icon: "i-film"
     }
   ],
 
@@ -152,11 +152,11 @@ const CONTENT = {
       { value: 258, label: "Ülke" }
     ],
     modes: [
-      { code: "MOD 01", name: "Futboldle", text: "İpuçlarıyla gizli futbolcuyu 8 hakta bul." },
-      { code: "MOD 02", name: "Gol Avı", text: "Oyuncuları çarpan slotlarına yerleştir, gol barajını aş." },
-      { code: "MOD 03", name: "Maç & Değer Düellosu", text: "Maç sayısı ya da piyasa değeri üzerinden düello." },
-      { code: "MOD 04", name: "Oyuncu & Stadyum", text: "Kariyer izi ve stadyum bilgisi modları." },
-      { code: "MOD 05", name: "Keşfet", text: "Tüm oyuncular, kulüpler ve milli takımlar ansiklopedisi." }
+      { code: "Mod 01", name: "Futboldle", text: "İpuçlarıyla gizli futbolcuyu 8 hakta bul." },
+      { code: "Mod 02", name: "Gol Avı", text: "Oyuncuları çarpan slotlarına yerleştir, gol barajını aş." },
+      { code: "Mod 03", name: "Maç & Değer Düellosu", text: "Maç sayısı ya da piyasa değeri üzerinden düello." },
+      { code: "Mod 04", name: "Oyuncu & Stadyum", text: "Kariyer izi ve stadyum bilgisi modları." },
+      { code: "Mod 05", name: "Keşfet", text: "Tüm oyuncular, kulüpler ve milli takımlar ansiklopedisi." }
     ]
   }
 };

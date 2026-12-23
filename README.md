@@ -36,3 +36,7 @@ Kimlerin girdiğini görmek için Supabase panelinde **Table Editor**'den
 ya da SQL Editor'de `select * from giris_raporu;` çalıştır.
 
 `js/config.js` boş bırakılırsa site eskisi gibi kayıtları yalnızca ziyaretçinin tarayıcısında tutar.
+
+## Kaynaklar
+- Tasarım düzenlemesinde Damir Sokolovsky'nin ([@heydamir](https://x.com/heydamir)) [unslop](https://github.com/heydamir/unslop) rehberi kullanıldı ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Simgeler: [Lucide](https://lucide.dev) (ISC). Yazı tipi: Barlow (OFL).

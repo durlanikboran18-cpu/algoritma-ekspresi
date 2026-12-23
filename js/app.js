@@ -16,6 +16,10 @@
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = (s) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+  /** index.html içindeki simge setinden bir simge */
+  const icon = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  /** data.js'teki "i-..." değerleri simge, diğerleri (∑, λ, ∫) harf olarak gösterilir */
+  const glyph = (s) => (s.startsWith("i-") ? icon(s.slice(2)) : esc(s));
   const cap = (s) =>
     s.trim().replace(/\s+/g, " ")
       .split(" ")
@@ -218,7 +222,7 @@
         Store.setSession(user.id);
         f.reset();
         listAvatars();
-        toast(`Hoş geldin ${user.ad}! Yolcu kartın hazır.`);
+        toast(`Hoş geldin ${user.ad}. Yolcu kartın hazır.`);
         goPlatform();
       } catch (err) {
         if (err.code === "EXISTS") showMsg(msg, "Bu isimle bir yolcu kartı zaten var. Giriş yapabilirsin.");
@@ -241,7 +245,7 @@
         if (!user) return showMsg(msg, "Bu isimle kayıtlı yolcu bulunamadı. Önce kayıt olmalısın.");
         Store.setSession(user.id);
         f.reset();
-        toast(`Tekrar hoş geldin ${user.ad}!`);
+        toast(`Tekrar hoş geldin ${user.ad}.`);
         goPlatform();
       } catch (err) {
         showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
@@ -504,7 +508,7 @@
         return `
         <li class="lm-station ${visited.has(s.id) ? "visited" : ""}" style="left:${left}%; --c:${s.color}">
           <button class="lm-btn" data-index="${i}" aria-label="${s.title} durağına git">
-            <span class="lm-dot"><span class="lm-sym">${s.symbol}</span></span>
+            <span class="lm-dot"><span class="lm-sym">${glyph(s.symbol)}</span></span>
             <span class="lm-label"><small>${s.no}</small>${s.title}<em>${s.alias}</em></span>
           </button>
         </li>`;
@@ -566,7 +570,7 @@
     const wv = $("#window-view");
     city?.travel(state.current, index, duration + T(500));
     wv.classList.add("visible", "moving");
-    setLED(`Sonraki durak: ${target.title} — ${target.alias}  •  Matematikten Kodlamaya hattı  •  Next stop: ${target.title}`);
+    setLED(`Sonraki durak: ${target.title} · ${target.alias}  •  Matematikten Kodlamaya hattı  •  Next stop: ${target.title}`);
     positionTrain(index, duration);
 
     await wait(Math.max(duration - T(900), 200));
@@ -605,11 +609,10 @@
     return `
       <div class="st-header reveal" style="--d:0">
         <div class="st-sign" style="--c:${s.color}">
-          <span class="st-no">${s.no}</span>
-          <span class="st-sym">${s.symbol}</span>
+          <span class="st-sym">${glyph(s.symbol)}</span>
         </div>
         <div>
-          <p class="eyebrow">${s.alias}</p>
+          <p class="eyebrow">Durak ${Number(s.no)} · ${s.alias}</p>
           <h2>${s.title}</h2>
         </div>
       </div>`;
@@ -620,10 +623,10 @@
     const next = STATIONS[index + 1];
     return `
       <div class="st-footer reveal" style="--d:8">
-        ${prev ? `<button class="btn ghost" data-go="${index - 1}">← ${prev.title}</button>` : "<span></span>"}
+        ${prev ? `<button class="btn ghost" data-go="${index - 1}">${icon("left")} ${prev.title}</button>` : "<span></span>"}
         ${next
-          ? `<button class="btn primary" data-go="${index + 1}">Sonraki durak: ${next.title} <span class="arrow">→</span></button>`
-          : `<button class="btn primary" data-go="0">Hattı baştan başla <span class="arrow">↺</span></button>`}
+          ? `<button class="btn primary" data-go="${index + 1}">Sonraki durak: ${next.title} ${icon("right")}</button>`
+          : `<button class="btn primary" data-go="0">Hattı baştan başla ${icon("restart")}</button>`}
       </div>`;
   }
 
@@ -638,7 +641,7 @@
               <strong>${esc(OWNER.name)}</strong>
               <span>Matematik → Bilgisayar Programcılığı</span>
             </figcaption>
-            <span class="photo-stamp mono">İSTANBUL · BOĞAZ</span>
+            <span class="photo-stamp">İstanbul · Boğaz</span>
           </figure>
           <div class="about-text">
             <p class="lead reveal" style="--d:2">${esc(a.intro)}</p>
@@ -654,7 +657,7 @@
           ${a.timeline.map((t, i) => `
             <div class="tl-item" style="--i:${i}">
               <span class="tl-dot"></span>
-              <small class="mono">${esc(t.year)}</small>
+              <small>${esc(t.year)}</small>
               <strong>${esc(t.title)}</strong>
               <p>${esc(t.text)}</p>
             </div>`).join("")}
@@ -666,29 +669,28 @@
         <p class="lead reveal" style="--d:1">Atölyede şu an üzerinde çalıştığım üç proje var: biri sahada, biri teoride, biri hikâyede.</p>
         <div class="project-grid">
           ${CONTENT.projects.map((p, i) => `
-            <${p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener"` : "article"} class="project-card reveal tilt" style="--d:${2 + i}">
+            <${p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener"` : "article"} class="project-card reveal" style="--d:${2 + i}">
               <div class="pc-top">
-                <span class="pc-icon">${p.icon}</span>
+                <span class="pc-icon">${glyph(p.icon)}</span>
                 <span class="pc-tag ${p.status}">${esc(p.tag)}</span>
               </div>
               <h3>${esc(p.title)}</h3>
               <p>${esc(p.text)}</p>
               <div class="pc-stack">${p.stack.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
-              ${p.url ? '<span class="pc-link">Siteye git ↗</span>' : ""}
-              <span class="pc-glow"></span>
+              ${p.url ? `<span class="pc-link">Siteye git ${icon("out")}</span>` : ""}
             </${p.url ? "a" : "article"}>`).join("")}
         </div>`;
     },
 
     yetenekler() {
       const s = CONTENT.skills;
-      const group = (title, icon, items, cls) => `
-        <div class="skill-group ${cls} reveal tilt" style="--d:${{ lang: 2, code: 3, web: 4 }[cls]}">
-          <div class="sg-head"><span class="sg-icon">${icon}</span><h3>${title}</h3></div>
+      const group = (title, symbol, items, cls) => `
+        <div class="skill-group ${cls} reveal" style="--d:${{ lang: 2, code: 3, web: 4 }[cls]}">
+          <div class="sg-head">${icon(symbol)}<h3>${title}</h3></div>
           <ul>
             ${items.map((it, i) => `
               <li style="--i:${i}">
-                <span class="sk-name">${it.flag ? `<b class="flag mono">${it.flag}</b>` : ""}${esc(it.name)}</span>
+                <span class="sk-name">${esc(it.name)}${it.flag ? `<span class="flag">${it.flag}</span>` : ""}</span>
                 <span class="sk-note">${esc(it.level || it.note)}</span>
               </li>`).join("")}
           </ul>
@@ -696,12 +698,12 @@
       return `
         <p class="lead reveal" style="--d:1">Bir fonksiyon gibi: girdiler diller, çıktılar projeler.</p>
         <div class="skills-grid">
-          ${group("Konuşulan Diller", "🌍", s.languages, "lang")}
-          ${group("Programlama Dilleri", "{ }", s.code, "code")}
-          ${group("Web Araçları", "&lt;/&gt;", s.web, "web")}
+          ${group("Konuşulan Diller", "globe", s.languages, "lang")}
+          ${group("Programlama Dilleri", "braces", s.code, "code")}
+          ${group("Web Araçları", "code", s.web, "web")}
         </div>
         <div class="terminal reveal" style="--d:6">
-          <div class="term-bar"><i></i><i></i><i></i><span class="mono">boran@ekspres: ~/yetenekler</span></div>
+          <div class="term-bar mono">boran@ekspres: ~/yetenekler</div>
           <pre class="mono"><code id="term-code"></code><span class="caret">▍</span></pre>
         </div>`;
     },
@@ -710,8 +712,8 @@
       return `
         <p class="lead reveal" style="--d:1">Sinyal kulesindesin. Bir proje, iş birliği ya da sadece bir merhaba için hat her zaman açık.</p>
         <div class="contact-grid">
-          <div class="contact-card reveal tilt" style="--d:2">
-            <span class="cc-icon">✉</span>
+          <div class="contact-card reveal" style="--d:2">
+            <span class="cc-icon">${icon("mail")}</span>
             <small>E-posta</small>
             <a href="mailto:${OWNER.email}" class="cc-value">${OWNER.email}</a>
             <div class="cc-actions">
@@ -719,14 +721,14 @@
               <a class="btn primary sm" href="mailto:${OWNER.email}">E-posta gönder</a>
             </div>
           </div>
-          <div class="contact-card reveal tilt" style="--d:3">
+          <div class="contact-card reveal" style="--d:3">
             <span class="cc-icon gh">
               <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
             </span>
             <small>GitHub</small>
             <a href="${OWNER.github}" target="_blank" rel="noopener" class="cc-value">github.com/${OWNER.githubUser}</a>
             <div class="cc-actions">
-              <a class="btn primary sm" href="${OWNER.github}" target="_blank" rel="noopener">Profili aç ↗</a>
+              <a class="btn primary sm" href="${OWNER.github}" target="_blank" rel="noopener">Profili aç ${icon("out")}</a>
             </div>
           </div>
         </div>
@@ -739,7 +741,7 @@
             <label class="field"><span>Konu</span><input name="konu" maxlength="80" placeholder="Merhaba Boran" required></label>
           </div>
           <label class="field"><span>Mesaj</span><textarea name="mesaj" rows="4" maxlength="1500" placeholder="Mesajını yaz…" required></textarea></label>
-          <button class="btn primary" type="submit">Mesajı hazırla <span class="arrow">→</span></button>
+          <button class="btn primary" type="submit">Mesajı hazırla ${icon("right")}</button>
         </form>`;
     },
 
@@ -748,7 +750,6 @@
       return `
         <div class="pitch-grid">
           <div class="pitch-text">
-            <span class="badge-live reveal" style="--d:1"><i></i>ÖRNEK PROJE</span>
             <h3 class="pitch-title reveal" style="--d:2">${p.title}<span>${esc(p.subtitle)}</span></h3>
             <p class="reveal" style="--d:3">${esc(p.text)}</p>
             <div class="pitch-stats reveal" style="--d:4">
@@ -756,14 +757,14 @@
             </div>
           </div>
           <div class="browser reveal" style="--d:3">
-            <div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">pitchlab · ana sayfa</span></div>
+            <div class="br-bar"><span class="br-url">pitchlab · ana sayfa</span></div>
             <${p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener" title="PitchLab sitesini aç"` : "div"} class="br-screen"><img src="assets/pitchlab.jpg" alt="PitchLab web sitesinin ana sayfa ekran görüntüsü" loading="lazy"></${p.url ? "a" : "div"}>
           </div>
         </div>
         <div class="modes">
           ${p.modes.map((m, i) => `
-            <div class="mode reveal tilt" style="--d:${5 + i * 0.5}">
-              <span class="mono">${m.code}</span>
+            <div class="mode reveal" style="--d:${5 + i * 0.5}">
+              <span>${m.code}</span>
               <strong>${esc(m.name)}</strong>
               <p>${esc(m.text)}</p>
             </div>`).join("")}
@@ -787,7 +788,7 @@
           </div>
           <div class="finale-side">
             <div class="journey-card reveal" style="--d:2">
-              <small class="mono">YOLCULUK ÖZETİ</small>
+              <small>Yolculuk özeti</small>
               <div class="jc-row"><span>Gezilen durak</span><strong>${done} / ${STATIONS.length}</strong></div>
               <div class="jc-bar"><i style="width:${(done / STATIONS.length) * 100}%"></i></div>
               <div class="jc-row"><span>Yolcu kartı</span><strong>#${me ? me.ticket : "—"}</strong></div>
@@ -796,7 +797,7 @@
             <div class="community reveal" style="--d:3">
               <div class="cm-head">
                 <h3>Hattın Yolcuları</h3>
-                <span class="mono">${users.length} yolcu</span>
+                <span>${users.length} yolcu</span>
               </div>
               <ul class="cm-list">
                 ${[...users].reverse().map((u) => `
@@ -804,7 +805,7 @@
                     <button type="button" class="cm-btn" data-passenger="${esc(u.id)}">
                       <span class="cm-av">${badgeAvatar(u)}</span>
                       <span>${esc(u.ad)} ${esc(u.soyad)}</span>
-                      <small>${u.tanitim ? "Tanıtımı oku →" : u.cinsiyet === "kadin" ? "Kadın" : "Erkek"}</small>
+                      <small>${u.tanitim ? "Tanıtımı oku" : u.cinsiyet === "kadin" ? "Kadın" : "Erkek"}</small>
                     </button>
                   </li>`).join("")}
               </ul>
@@ -850,7 +851,6 @@
 
     if (s.id === "ornek") $$(".count", box).forEach(countUp);
     if (s.id === "yetenekler") typeTerminal();
-    attachTilt(box);
   }
 
   function countUp(el) {
@@ -900,26 +900,6 @@
     }
   }
 
-  /* Kartlara hafif 3B eğim efekti */
-  function attachTilt(root) {
-    if (reduceMotion || window.matchMedia("(hover: none)").matches) return;
-    $$(".tilt", root).forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
-        card.style.setProperty("--ry", (x * 8).toFixed(2) + "deg");
-        card.style.setProperty("--mx", ((x + 0.5) * 100).toFixed(1) + "%");
-        card.style.setProperty("--my", ((y + 0.5) * 100).toFixed(1) + "%");
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
-      });
-    });
-  }
-
   /* ---------------- Çıkış ---------------- */
   function logout() {
     Store.setSession(null);
@@ -928,7 +908,7 @@
     document.body.classList.remove("is-moving");
     refreshAuthStats();
     showScreen("screen-auth");
-    toast("İyi yolculuklar! Yine bekleriz.");
+    toast("İyi yolculuklar. Yine bekleriz.");
   }
 
   /* ---------------- Klavye ---------------- */
