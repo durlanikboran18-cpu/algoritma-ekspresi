@@ -815,14 +815,25 @@
       `> deneyim     : ${s.highlight}`,
       "✓ Tüm sistemler çalışıyor. Sonraki durak hazır."
     ];
-    const text = lines.join("\n");
+    // Satırlar kod editöründeki gibi renklendirilir
+    const parts = lines.flatMap((line, i) => {
+      const end = i < lines.length - 1 ? "\n" : "";
+      const m = line.match(/^(> .*?: )(.*)$/);
+      if (m) return [["term-key", m[1]], ["term-val", m[2] + end]];
+      return [[line.startsWith("$") ? "term-cmd" : "term-ok", line + end]];
+    });
     const holder = $("#station-content").dataset.station;
     await wait(T(900));
-    if (reduceMotion) { el.textContent = text; return; }
-    for (let i = 0; i <= text.length; i++) {
-      if ($("#station-content").dataset.station !== holder || !document.body.contains(el)) return;
-      el.textContent = text.slice(0, i);
-      await wait(text[i] === "\n" ? 140 : 12);
+    for (const [cls, text] of parts) {
+      const span = document.createElement("span");
+      span.className = cls;
+      el.append(span);
+      if (reduceMotion) { span.textContent = text; continue; }
+      for (let i = 1; i <= text.length; i++) {
+        if ($("#station-content").dataset.station !== holder || !document.body.contains(el)) return;
+        span.textContent = text.slice(0, i);
+        await wait(text[i - 1] === "\n" ? 140 : 12);
+      }
     }
   }
 
