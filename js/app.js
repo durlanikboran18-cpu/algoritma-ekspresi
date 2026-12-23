@@ -273,6 +273,43 @@
   /* =======================================================
      2) PERON
      ======================================================= */
+  /** Blender'da modellenen 3D metro (js/metro3d.js). Tarayıcı 3D çizemezse null döner, CSS ile çizilen tren kalır. */
+  let metroReady;
+  function loadMetro() {
+    return (metroReady ||= (async () => {
+      try {
+        if (document.readyState === "loading") await new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
+        if (!window.Metro3D) return null;
+        const metro = await Metro3D.create($("#metro3d"), { stops: STATIONS.map((s) => s.title), onLayout: placeDoors });
+        $("#platform-train").innerHTML = '<div class="train-body"></div>' + '<div class="car-door"></div>'.repeat(9);
+        $(".car-door").classList.add("main-door");
+        $("#screen-platform").classList.add("has-3d");
+        return metro;
+      } catch (err) {
+        console.warn("3D sahne açılamadı, düz çizim kullanılıyor.", err);
+        $("#metro3d").innerHTML = "";
+        return null;
+      }
+    })());
+  }
+
+  // Biletini dolduran yolcu beklemesin diye 3D sahne arka planda hazırlanır
+  window.addEventListener("load", () => setTimeout(loadMetro, 1200));
+
+  /** 3D kapıların ekrandaki yerine görünmez tıklama alanları koyar */
+  function placeDoors({ doors, body }) {
+    const put = (el, pts) => {
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      el.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(...xs) - x}px;height:${Math.max(...ys) - y}px;` +
+        `clip-path:polygon(${pts.map((p) => `${p[0] - x}px ${p[1] - y}px`).join(",")})`;
+    };
+    const els = $$(".car-door", $("#platform-train"));
+    if (els.length !== doors.length) return;
+    els.forEach((el, i) => put(el, doors[i]));
+    put($(".train-body"), body);
+  }
+
   async function goPlatform() {
     const me = Store.current();
     if (!me) return showScreen("screen-auth");
@@ -290,12 +327,17 @@
     status.classList.add("blink");
     announce.textContent = `Sayın ${me.ad} ${me.soyad}, Algoritma Ekspresi peronumuza yaklaşmaktadır. Lütfen sarı çizginin gerisinde bekleyiniz.`;
 
-    await Store.refresh();
+    const [metro] = await Promise.all([
+      Promise.race([loadMetro(), wait(8000).then(() => null)]),
+      Store.refresh(),
+    ]);
+    metro?.reset();
     renderPassengers(me);
 
     await wait(T(500));
     train.classList.add("arriving");
-    await wait(T(2900));
+    await (metro ? metro.arrive(T(3400)) : wait(T(2900)));
+    metro?.doors(true, T(900));
     status.textContent = "PERONDA";
     status.classList.remove("blink");
     train.classList.add("doors-open");
@@ -390,16 +432,22 @@
     const to = (door || $(".main-door", train)).getBoundingClientRect();
     me.style.setProperty("--bx", `${to.left + to.width / 2 - (from.left + from.width / 2)}px`);
     me.style.setProperty("--by", `${to.bottom - from.bottom}px`);
+    const metro = $("#screen-platform").classList.contains("has-3d") ? await loadMetro() : null;
+    if (metro) { // perspektif: kapıya yaklaşan yolcu, kapının boyuna göre küçülür
+      me.style.setProperty("--bs", Math.min(1.1, (to.height * .8) / from.height).toFixed(3));
+      me.style.transformOrigin = `50% ${from.bottom - me.getBoundingClientRect().top}px`;
+    }
     $(".av3d", me).classList.remove("spin");
     setAvatarFrame($(".av3d", me), AVATAR_FRAMES / 2);
     me.classList.add("boarding");
     announce.textContent = "Yolcu trene bindi. Kapılar kapanıyor…";
     await wait(T(1100));
     train.classList.remove("doors-open");
+    metro?.doors(false, T(650));
     await wait(T(700));
     $("#db-status").textContent = "KALKIYOR";
     train.classList.add("departing");
-    await wait(T(1600));
+    await (metro ? metro.depart(T(2100)) : wait(T(1600)));
     startJourney();
   }
 

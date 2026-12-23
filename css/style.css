@@ -484,8 +484,8 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-sp
 .passenger.boarding .you-tag, .passenger.boarding .p-name { opacity: 0; }
 @keyframes board { /* --bx / --by: seçilen kapıya uzaklık (js/app.js) */
   0% { transform: none; opacity: 1; }
-  80% { transform: translate(var(--bx, 0px), var(--by, -90px)) scale(.82); opacity: 1; }
-  100% { transform: translate(var(--bx, 0px), calc(var(--by, -90px) - 8px)) scale(.78); opacity: 0; }
+  80% { transform: translate(var(--bx, 0px), var(--by, -90px)) scale(var(--bs, .82)); opacity: 1; }
+  100% { transform: translate(var(--bx, 0px), calc(var(--by, -90px) - 8px)) scale(var(--bs, .78)); opacity: 0; }
 }
 
 /* 3D avatar: Blender'da çizilen 24 karelik 360° dönüş şeridi. --f = kare (0-23) */
@@ -1198,3 +1198,30 @@ a.project-card:focus-visible, a.br-screen:focus-visible { outline: 2px solid var
 .chip:hover { background: #6b3a2e; }
 .pitch-stats strong { color: #ddad9c; }
 .platform-floor .p-name { color: #ecd3c9; }
+
+/* =========================================================
+   Peronun 3D hali (Blender modeli, js/metro3d.js)
+   3D açılamazsa .has-3d eklenmez ve yukarıdaki düz çizim görünür.
+   ========================================================= */
+.metro3d { position: absolute; inset: 0; visibility: hidden; }
+.has-3d .metro3d { visibility: visible; background: #07090a; }
+.metro3d canvas { display: block; width: 100%; height: 100%; }
+.has-3d .station-wall { justify-content: flex-end; pointer-events: none; padding-top: 1.2rem; }
+.has-3d .station-sign, .has-3d .wall-lamps, .has-3d .rails, .has-3d .safety-line { display: none; }
+.has-3d .departure-board { background: rgba(26,43,48,.92); }
+.has-3d .track-zone { position: static; min-height: 180px; }
+.has-3d .train, .has-3d .train.arriving, .has-3d .train.departing {
+  position: absolute; inset: 0; display: block; transform: none; transition: none; pointer-events: none;
+}
+.has-3d .train-body, .has-3d .car-door {
+  position: absolute; background: none; border-radius: 0; box-shadow: none; transition: background .25s;
+}
+.has-3d .train.boardable .train-body, .has-3d .train.boardable .car-door { pointer-events: auto; cursor: pointer; }
+.has-3d .train.doors-open .car-door { box-shadow: none; }
+.has-3d .train.boardable .car-door:hover { background: rgba(175,224,231,.22); box-shadow: none; }
+.has-3d .platform-floor { background: none; border: 0; pointer-events: none; }
+.has-3d .passenger { pointer-events: auto; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+.has-3d .passenger .p-name {
+  color: #fff; background: rgba(26,43,48,.78); padding: 1px 7px; border-radius: 999px;
+}
+.has-3d .platform-ui { position: relative; background: rgba(33,52,57,.94); border-top: 1px solid var(--border-strong); }
