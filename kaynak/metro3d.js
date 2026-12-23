@@ -16,6 +16,7 @@ const MID_CARS = 3;
 const FAR = -72;                       // trenin tünelde beklediği yer
 const DOOR = { w: 1.5, h: 1.98, open: 0.78, x: [-3.4, -8.1, -12.8] };
 const GLOW = { ic_isik: 1.6, lamba: 1.9, far: 3, stop: 1.2 };
+const PAINT = { bant_mavi: "#1b2c52", bant_kiremit: "#facc15", bant_acik: "#10b981" };   // sitenin renkleri
 const GLOSS = { govde: 0.1, govde_koyu: 0.06, kapi: 0.1, siyah: 0.12, cam: 0.3, pencere: 0.3, celik: 0.4, direk: 0.15, karo: 0.05 };
 
 /* ---------- çizilen dokular ---------- */
@@ -88,14 +89,14 @@ const TEXTURES = {
   }),
   durak_listesi: (stops) => canvas(380, 480, (g, w, h) => {
     g.fillStyle = "#f7f6f1"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "#23363b"; g.lineWidth = 5; g.beginPath(); g.roundRect(22, 22, w - 44, h - 44, 24); g.stroke();
-    g.fillStyle = "#23363b"; g.font = "700 30px Arial, sans-serif"; g.fillText("M∫ HATTI", 52, 78);
+    g.strokeStyle = "#131c2e"; g.lineWidth = 5; g.beginPath(); g.roundRect(22, 22, w - 44, h - 44, 24); g.stroke();
+    g.fillStyle = "#131c2e"; g.font = "700 30px Arial, sans-serif"; g.fillText("M∫ HATTI", 52, 78);
     const y0 = 128, gap = (h - 60 - y0) / Math.max(1, stops.length - 1);
-    g.lineWidth = 6; g.strokeStyle = "#bc6c50";
+    g.lineWidth = 6; g.strokeStyle = "#10b981";
     g.beginPath(); g.moveTo(64, y0); g.lineTo(64, y0 + gap * (stops.length - 1)); g.stroke();
     stops.forEach((s, i) => {
-      g.fillStyle = "#bc6c50"; g.beginPath(); g.arc(64, y0 + gap * i, 10, 0, 7); g.fill();
-      g.fillStyle = "#23363b"; g.font = "600 25px Arial, sans-serif"; g.fillText(s, 92, y0 + gap * i + 9, w - 130);
+      g.fillStyle = "#10b981"; g.beginPath(); g.arc(64, y0 + gap * i, 10, 0, 7); g.fill();
+      g.fillStyle = "#131c2e"; g.font = "600 25px Arial, sans-serif"; g.fillText(s, 92, y0 + gap * i + 9, w - 130);
     });
   }),
 };
@@ -126,6 +127,7 @@ async function create(host, { stops = [], onLayout } = {}) {
     const name = src.name;
     if (cache[name]) return cache[name];
     const base = new Color("#fff").copy(src.color);
+    if (PAINT[name]) base.set(PAINT[name]);
     const m = new MeshBasicMaterial({ name, vertexColors: true });
     m.color.copy(base).multiplyScalar(LIGHT);
     const decode = (s) => {

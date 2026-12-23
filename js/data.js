@@ -21,7 +21,7 @@ const STATIONS = [
     title: "Hakkımda",
     alias: "Kökler İstasyonu",
     symbol: "∑",
-    color: "#afe0e7"
+    color: "#10b981"
   },
   {
     id: "projeler",
@@ -29,7 +29,7 @@ const STATIONS = [
     title: "Projeler",
     alias: "Atölye Kavşağı",
     symbol: "λ",
-    color: "#ddad9c"
+    color: "#facc15"
   },
   {
     id: "yetenekler",
@@ -37,7 +37,7 @@ const STATIONS = [
     title: "Yetenekler",
     alias: "Fonksiyon Meydanı",
     symbol: "ƒ",
-    color: "#afe0e7"
+    color: "#10b981"
   },
   {
     id: "iletisim",
@@ -45,7 +45,7 @@ const STATIONS = [
     title: "İletişim",
     alias: "Sinyal Kulesi",
     symbol: "@",
-    color: "#ddad9c"
+    color: "#facc15"
   },
   {
     id: "ornek",
@@ -53,7 +53,7 @@ const STATIONS = [
     title: "Örnek Proje",
     alias: "PitchLab Stadyumu",
     symbol: "⚽",
-    color: "#afe0e7"
+    color: "#10b981"
   },
   {
     id: "son",
@@ -61,7 +61,7 @@ const STATIONS = [
     title: "Son Durak",
     alias: "Park Terminali",
     symbol: "∞",
-    color: "#ddad9c"
+    color: "#facc15"
   }
 ];
 
