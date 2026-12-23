@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -79,6 +79,11 @@
 
           <span class="field-label">Avatarını seç</span>
           <div class="avatar-picker" id="register-avatar"></div>
+
+          <label class="field bio-field">
+            <span>Kendini tanıt <small>isteğe bağlı, diğer yolcular görür</small></span>
+            <textarea name="tanitim" rows="2" maxlength="300" placeholder="Kimsin, nelerle ilgilenirsin?"></textarea>
+          </label>
 
           <p class="form-msg" id="register-msg" role="alert"></p>
           <button type="submit" class="btn primary block">
@@ -157,7 +162,7 @@
     <div class="platform-ui">
       <p class="announce" id="platform-announce">Sayın yolcularımız, Algoritma Ekspresi peronumuza yaklaşmaktadır…</p>
       <div class="platform-actions">
-        <button class="btn ghost" id="btn-avatar" type="button" disabled>Avatarı Değiştir</button>
+        <button class="btn ghost" id="btn-avatar" type="button" disabled>Profilimi Düzenle</button>
         <button class="btn primary" id="btn-board" disabled>Trene Bin <span class="arrow">→</span></button>
       </div>
     </div>
@@ -221,23 +226,42 @@
     </main>
   </section>
 
-  <!-- Avatar değiştirme penceresi -->
-  <dialog class="avatar-dialog" id="avatar-dialog" aria-labelledby="avatar-title">
-    <h2 id="avatar-title">Avatarını seç</h2>
+  <!-- Profil düzenleme penceresi (peron) -->
+  <dialog class="card-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <h2 id="profile-title">Profilin</h2>
     <div class="avatar-picker" id="dialog-avatar"></div>
-    <p class="form-msg" id="avatar-msg" role="alert"></p>
+    <label class="field bio-field">
+      <span>Kendini tanıt <small>diğer yolcular görür</small></span>
+      <textarea id="profile-bio" rows="3" maxlength="300" placeholder="Kimsin, nelerle ilgilenirsin?"></textarea>
+    </label>
+    <p class="form-msg" id="profile-msg" role="alert"></p>
     <div class="platform-actions">
-      <button class="btn ghost" id="avatar-cancel" type="button">Vazgeç</button>
-      <button class="btn primary" id="avatar-save" type="button">Kaydet</button>
+      <button class="btn ghost" id="profile-cancel" type="button">Vazgeç</button>
+      <button class="btn primary" id="profile-save" type="button">Kaydet</button>
+    </div>
+  </dialog>
+
+  <!-- Yolcu tanıtımı (son durak) -->
+  <dialog class="card-dialog" id="passenger-dialog" aria-labelledby="passenger-name">
+    <div class="passenger-card">
+      <div class="pd-avatar" id="passenger-avatar"></div>
+      <div>
+        <p class="eyebrow" id="passenger-ticket"></p>
+        <h2 id="passenger-name"></h2>
+        <p class="pd-bio" id="passenger-bio"></p>
+      </div>
+    </div>
+    <div class="platform-actions">
+      <button class="btn primary" id="passenger-close" type="button">Kapat</button>
     </div>
   </dialog>
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="js/config.js?v=8"></script>
-  <script src="js/data.js?v=8"></script>
-  <script src="js/avatar.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/avatar.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

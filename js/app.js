@@ -66,6 +66,7 @@
     soyad: r.soyad,
     cinsiyet: r.cinsiyet,
     avatar: r.avatar ?? null,
+    tanitim: r.tanitim || "",
     ticket: String(r.bilet_no).padStart(4, "0"),
     createdAt: r.kayit_tarihi
   });
@@ -109,7 +110,7 @@
       if (!this.remote) return;
       try {
         const rows = await Remote.request(
-          "yolcular?select=id,ad,soyad,cinsiyet,avatar,bilet_no,kayit_tarihi&order=kayit_tarihi.asc&limit=500"
+          "yolcular?select=id,ad,soyad,cinsiyet,avatar,tanitim,bilet_no,kayit_tarihi&order=kayit_tarihi.asc&limit=500"
         );
         this.save(rows.map(fromRow));
       } catch (e) {
@@ -118,9 +119,11 @@
     },
 
     /** Yeni yolcu kaydı. Aynı isim varsa "EXISTS" hatası fırlatır. */
-    async register(ad, soyad, cinsiyet, avatar) {
+    async register(ad, soyad, cinsiyet, avatar, tanitim) {
       if (this.remote) {
-        const row = await Remote.rpc("yolcu_kayit_avatar", { p_ad: ad, p_soyad: soyad, p_cinsiyet: cinsiyet, p_avatar: avatar });
+        const row = await Remote.rpc("yolcu_kayit_profil", {
+          p_ad: ad, p_soyad: soyad, p_cinsiyet: cinsiyet, p_avatar: avatar, p_tanitim: tanitim
+        });
         const user = fromRow(row);
         this.upsertLocal(user);
         return user;
@@ -128,7 +131,7 @@
       if (this.find(ad, soyad)) { const e = new Error("EXISTS"); e.code = "EXISTS"; throw e; }
       const user = {
         id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        ad, soyad, cinsiyet, avatar,
+        ad, soyad, cinsiyet, avatar, tanitim,
         ticket: String(this.users().length + 1).padStart(4, "0"),
         createdAt: new Date().toISOString()
       };
@@ -136,10 +139,10 @@
       return user;
     },
 
-    /** Yolcunun avatarını değiştirir. */
-    async setAvatar(user, avatar) {
-      if (this.remote) await Remote.rpc("yolcu_avatar_sec", { p_id: user.id, p_avatar: avatar });
-      this.upsertLocal({ ...user, avatar });
+    /** Yolcunun avatarını ve tanıtım yazısını değiştirir. */
+    async updateProfile(user, avatar, tanitim) {
+      if (this.remote) await Remote.rpc("yolcu_profil_guncelle", { p_id: user.id, p_avatar: avatar, p_tanitim: tanitim });
+      this.upsertLocal({ ...user, avatar, tanitim });
     },
 
     /** Ad + soyad ile giriş. Bulunamazsa null döner. */
@@ -211,7 +214,7 @@
       const btn = f.querySelector("button[type=submit]");
       setBusy(btn, true);
       try {
-        const user = await Store.register(cap(ad), cap(soyad), cinsiyet, picked.value);
+        const user = await Store.register(cap(ad), cap(soyad), cinsiyet, picked.value, f.tanitim.value.trim());
         Store.setSession(user.id);
         f.reset();
         listAvatars();
@@ -326,27 +329,29 @@
     makeTurnable(mine);
   }
 
-  /** Perondaki "Avatarı Değiştir" penceresi */
-  function initAvatarDialog() {
-    const dialog = $("#avatar-dialog");
-    const save = $("#avatar-save");
-    const msg = $("#avatar-msg");
+  /** Perondaki "Profilimi Düzenle" penceresi */
+  function initProfileDialog() {
+    const dialog = $("#profile-dialog");
+    const save = $("#profile-save");
+    const msg = $("#profile-msg");
+    const bio = $("#profile-bio");
     let picked;
     $("#btn-avatar").addEventListener("click", () => {
       const me = Store.current();
       if (!me) return;
       msg.textContent = "";
+      bio.value = me.tanitim || "";
       picked = avatarPicker($("#dialog-avatar"), me.cinsiyet, avatarIndex(me));
       dialog.showModal();
     });
-    $("#avatar-cancel").addEventListener("click", () => dialog.close());
+    $("#profile-cancel").addEventListener("click", () => dialog.close());
     save.addEventListener("click", async () => {
       setBusy(save, true);
       try {
-        await Store.setAvatar(Store.current(), picked.value);
+        await Store.updateProfile(Store.current(), picked.value, bio.value.trim());
         renderPassengers(Store.current());
         dialog.close();
-        toast("Avatarın değişti.");
+        toast("Profilin kaydedildi.");
       } catch (err) {
         showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
         console.error(err);
@@ -354,6 +359,19 @@
         setBusy(save, false);
       }
     });
+  }
+
+  /** Son duraktaki listede tıklanan yolcunun tanıtımını gösterir. */
+  function showPassenger(id) {
+    const u = Store.users().find((x) => x.id === id);
+    if (!u) return;
+    $("#passenger-avatar").innerHTML = passengerAvatar(u);
+    $("#passenger-name").textContent = `${u.ad} ${u.soyad}`;
+    $("#passenger-ticket").textContent = `Yolcu kartı #${u.ticket}`;
+    const bio = $("#passenger-bio");
+    bio.textContent = u.tanitim || "Bu yolcu henüz kendini tanıtmadı.";
+    bio.classList.toggle("empty", !u.tanitim);
+    $("#passenger-dialog").showModal();
   }
 
   /** Trene biner. door verilirse o kapıdan, verilmezse ön vagonun kapısından. */
@@ -718,11 +736,13 @@
                 <span class="mono">${users.length} yolcu</span>
               </div>
               <ul class="cm-list">
-                ${users.slice(-12).reverse().map((u) => `
+                ${[...users].reverse().map((u) => `
                   <li class="${me && u.id === me.id ? "me" : ""}">
-                    <span class="cm-av">${badgeAvatar(u)}</span>
-                    <span>${esc(u.ad)} ${esc(u.soyad)}</span>
-                    <small>${u.cinsiyet === "kadin" ? "Kadın" : "Erkek"}</small>
+                    <button type="button" class="cm-btn" data-passenger="${esc(u.id)}">
+                      <span class="cm-av">${badgeAvatar(u)}</span>
+                      <span>${esc(u.ad)} ${esc(u.soyad)}</span>
+                      <small>${u.tanitim ? "Tanıtımı oku →" : u.cinsiyet === "kadin" ? "Kadın" : "Erkek"}</small>
+                    </button>
                   </li>`).join("")}
               </ul>
             </div>
@@ -750,6 +770,8 @@
         catch { toast(b.dataset.copy); }
       })
     );
+
+    $$("[data-passenger]", box).forEach((b) => b.addEventListener("click", () => showPassenger(b.dataset.passenger)));
 
     const form = $("#msg-form", box);
     if (form) {
@@ -845,7 +867,8 @@
 
   /* ---------------- Başlat ---------------- */
   initAuth();
-  initAvatarDialog();
+  initProfileDialog();
+  $("#passenger-close").addEventListener("click", () => $("#passenger-dialog").close());
   $("#btn-board").addEventListener("click", () => board());
   $("#platform-train").addEventListener("click", (e) => board(e.target.closest(".car-door")));
   $("#btn-logout").addEventListener("click", logout);

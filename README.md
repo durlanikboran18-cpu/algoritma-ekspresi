@@ -25,7 +25,7 @@ Tren temalı, interaktif portföy sitesi.
 ## Veritabanı (Supabase)
 Kayıt olan ve giriş yapan herkes Supabase veritabanında tutulur.
 1. supabase.com'da ücretsiz bir proje aç.
-2. SQL Editor'de önce `supabase/kurulum.sql`, sonra `supabase/avatar-secimi.sql` dosyasının içeriğini çalıştır.
+2. SQL Editor'de önce `supabase/kurulum.sql`, sonra `supabase/avatar-secimi.sql` ve `supabase/tanitim.sql` dosyalarının içeriğini çalıştır.
 3. Project Settings → API sayfasındaki **Project URL** ve **anon public** anahtarını `js/config.js` içine yaz.
 
 Kimlerin girdiğini görmek için Supabase panelinde **Table Editor**'den

@@ -1051,7 +1051,10 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-sp
 .cm-head h3 { font-size: 1.1rem; }
 .cm-head span { font-size: .72rem; color: var(--muted); }
 .cm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; max-height: 300px; overflow-y: auto; }
-.cm-list li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: .7rem; padding: .4rem .5rem; border-radius: 10px; font-size: .88rem; }
+.cm-btn { width: 100%; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: .7rem; padding: .4rem .5rem; border-radius: 10px; font-size: .88rem; }
+.cm-list li { border-radius: 10px; border: 1px solid transparent; }
+.cm-list li:hover { background: rgba(255,255,255,.05); }
+.cm-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cm-list li.me { background: rgba(148,184,223,.08); border: 1px solid rgba(148,184,223,.25); }
 .cm-list small { color: var(--muted); font-size: .72rem; }
 .cm-av { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; }
@@ -1152,16 +1155,27 @@ a.project-card:focus-visible, a.br-screen:focus-visible { outline: 2px solid var
 .ap-item[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(148,184,223,.3); }
 .ap-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .platform-actions { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: flex-end; }
-.avatar-dialog {
+.card-dialog {
   width: min(560px, calc(100vw - 2rem)); padding: 1.6rem;
   color: var(--text); background: var(--surface-solid);
   border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.avatar-dialog::backdrop { background: rgba(8, 14, 24, .7); }
-.avatar-dialog h2 { font-size: 1.3rem; margin-bottom: 1rem; }
-.avatar-dialog .ap-preview { width: 100px; height: 200px; }
+.card-dialog::backdrop { background: rgba(8, 14, 24, .7); }
+.card-dialog h2 { font-size: 1.3rem; margin-bottom: 1rem; }
+.card-dialog .ap-preview { width: 100px; height: 200px; }
 @media (max-width: 600px) {
   .ap-grid { grid-template-columns: repeat(4, 1fr); }
   .platform-actions { justify-content: flex-start; }
 }
 @media (max-height: 800px) and (min-width: 861px) { .auth-wrap { padding-block: 1.5rem; } }
+
+/* Kendini tanıtma yazısı */
+.bio-field { display: block; margin-top: .9rem; }
+.bio-field small { color: var(--dim); font-weight: 400; }
+.bio-field textarea { min-height: 0; resize: vertical; }
+.passenger-card { display: flex; gap: 1.4rem; align-items: center; }
+.passenger-card > div:last-child { min-width: 0; flex: 1; }
+.pd-avatar { flex: none; width: 90px; height: 180px; }
+.pd-bio { margin: 0; white-space: pre-line; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }
+.pd-bio.empty { color: var(--muted); font-style: italic; }
+.passenger-card + .platform-actions { margin-top: 1.2rem; }
