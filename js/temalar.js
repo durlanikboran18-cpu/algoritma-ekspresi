@@ -269,3 +269,5 @@ const Tema = (() => {
     }
   };
 })();
+
+Tema.sec(document.documentElement.dataset.tema || ""); // tema index.html içindeki <html data-tema> ile seçilir

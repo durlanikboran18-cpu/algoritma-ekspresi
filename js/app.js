@@ -946,18 +946,6 @@
     if (e.key === "ArrowLeft") travelTo(state.current - 1);
   });
 
-  /* Renk denemesi çubuğu için (js/onizleme.js) */
-  window.Ekspres = {
-    giris: logout,
-    anasayfa() {
-      if (!Store.current()) {
-        Store.upsertLocal({ id: "deneme", ad: "Deneme", soyad: "Yolcu", cinsiyet: "erkek", avatar: 0, tanitim: "", ticket: "0000", createdAt: new Date().toISOString() });
-        Store.setSession("deneme");
-      }
-      startJourney();
-    }
-  };
-
   /* ---------------- Başlat ---------------- */
   initAuth();
   initProfileDialog();
