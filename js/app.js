@@ -219,7 +219,7 @@
         f.reset();
         listAvatars();
         toast(`Hoş geldin ${user.ad}! Yolcu kartın hazır.`);
-        goPlatform();
+        enterPlatform();
       } catch (err) {
         if (err.code === "EXISTS") showMsg(msg, "Bu isimle bir yolcu kartı zaten var. Giriş yapabilirsin.");
         else showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
@@ -242,7 +242,7 @@
         Store.setSession(user.id);
         f.reset();
         toast(`Tekrar hoş geldin ${user.ad}!`);
-        goPlatform();
+        enterPlatform();
       } catch (err) {
         showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
         console.error(err);
@@ -321,6 +321,13 @@
     if (els.length !== doors.length) return;
     els.forEach((el, i) => put(el, doors[i]));
     put($(".train-body"), body);
+  }
+
+  /** Giriş ekranından perona renkli geçişle gider. */
+  async function enterPlatform() {
+    await Tema.kapan();
+    goPlatform();
+    Tema.acil();
   }
 
   async function goPlatform() {
@@ -938,6 +945,18 @@
     if (e.key === "ArrowRight") travelTo(state.current + 1);
     if (e.key === "ArrowLeft") travelTo(state.current - 1);
   });
+
+  /* Renk denemesi çubuğu için (js/onizleme.js) */
+  window.Ekspres = {
+    giris: logout,
+    anasayfa() {
+      if (!Store.current()) {
+        Store.upsertLocal({ id: "deneme", ad: "Deneme", soyad: "Yolcu", cinsiyet: "erkek", avatar: 0, tanitim: "", ticket: "0000", createdAt: new Date().toISOString() });
+        Store.setSession("deneme");
+      }
+      startJourney();
+    }
+  };
 
   /* ---------------- Başlat ---------------- */
   initAuth();

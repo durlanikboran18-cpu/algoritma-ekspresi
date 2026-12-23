@@ -1,0 +1,170 @@
+/* ==========================================================
+   Renk temaları. <html data-tema="..."> ile seçilir.
+   Hareketli arka planı js/temalar.js çizer.
+   ========================================================== */
+
+@property --aci { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* Paletler: --r1..--r5 temanın beş rengi, --derin koyu zemin */
+[data-tema="gunbatimi"] {
+  --derin: #1a0836; --kalk: #8338ec;
+  --r1: #ffbe0b; --r2: #fb5607; --r3: #ff006e; --r4: #8338ec; --r5: #3a86ff;
+  --ice: #ffbe0b; --peach: #ff9ac0;
+  --dugme: linear-gradient(100deg, #ffbe0b, #ff8a1f 45%, #ff5c8f 80%, #ffbe0b);
+  --baslik: linear-gradient(100deg, #ffbe0b, #ffd968 35%, #ff9a5c 65%, #ffbe0b);
+}
+[data-tema="neon"] {
+  --golge: 86%; --derin: #120b1a; --kalk: #5b2bd6;
+  --r1: #f72585; --r2: #f9c74f; --r3: #4cc9f0; --r4: #3a0ca3; --r5: #f72585;
+  --ice: #4cc9f0; --peach: #f9c74f;
+  --dugme: linear-gradient(100deg, #ff5fa8, #f9c74f 50%, #ff5fa8);
+  --baslik: linear-gradient(100deg, #ff4d9d, #f9c74f 35%, #4cc9f0 70%, #ff4d9d);
+}
+[data-tema="harita"] {
+  --derin: #2d1b69; --kalk: #7a5cf0;
+  --r1: #ff70a6; --r2: #ffd670; --r3: #70d6ff; --r4: #b8f2e6; --r5: #ff70a6;
+  --ice: #ffd670; --peach: #ff9fc3;
+  --dugme: linear-gradient(100deg, #ff70a6, #ff9f8a 50%, #ff70a6);
+  --baslik: linear-gradient(90deg, #ff70a6 0 25%, #ffd670 25% 50%, #70d6ff 50% 75%, #b8f2e6 75%);
+}
+[data-tema="cam"] {
+  --golge: 90%; --derin: #12282f; --kalk: #2a9d8f;
+  --r1: #e76f51; --r2: #f4a261; --r3: #e9c46a; --r4: #2a9d8f; --r5: #264653;
+  --ice: #e9c46a; --peach: #f7b58c;
+  --dugme: linear-gradient(100deg, #e9c46a, #f4a261 45%, #f08a6c 75%, #e9c46a);
+  --baslik: linear-gradient(100deg, #e9c46a, #f4a261 35%, #ff9b7d 60%, #7fe0d2 85%, #e9c46a);
+}
+
+[data-tema] {
+  --k0: color-mix(in oklab, var(--derin), #000 28%);
+  --k1: color-mix(in oklab, var(--derin), #000 12%);
+  --k2: var(--derin);
+  --k3: color-mix(in oklab, var(--derin), var(--kalk) 10%);
+  --k4: color-mix(in oklab, var(--derin), var(--kalk) 15%);
+  --k5: color-mix(in oklab, var(--derin), var(--kalk) 20%);
+  --k6: color-mix(in oklab, var(--derin), var(--kalk) 38%);
+  --k7: color-mix(in oklab, var(--derin), var(--kalk) 48%);
+  --k8: color-mix(in oklab, var(--derin), var(--kalk) 62%);
+  --zemin: var(--k1); --zemin-2: var(--k6);
+  --bg: var(--k2); --bg-2: var(--k3);
+  --surface: color-mix(in srgb, var(--k3) 86%, transparent);
+  --surface-solid: var(--k3);
+  --border: rgba(255, 255, 255, .15);
+  --border-strong: rgba(255, 255, 255, .3);
+  --text: #fff;
+  --muted: color-mix(in oklab, #fff 82%, var(--kalk));
+  --dim: color-mix(in oklab, #fff 70%, var(--kalk));
+  --accent: var(--ice); --green: var(--ice); --cyan: var(--ice);
+  --purple: var(--peach); --orange: var(--peach); --amber: var(--peach);
+  --accent-2: var(--r1); --primary: var(--r1);
+  --ink: var(--k1);
+  --danger: #ffb4a8;
+}
+
+/* ---------- Arka plan ---------- */
+.sahne { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg); display: none; }
+[data-tema] .sahne { display: block; }
+[data-tema] .bg-grid, [data-tema] .bg-glow { display: none; }
+.sahne canvas, .sahne svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sahne svg { visibility: hidden; }
+[data-tema="harita"] .sahne svg { visibility: visible; }
+[data-tema="harita"] .sahne canvas { visibility: hidden; }
+/* Yazının arkası her zaman okunacak kadar koyu kalır */
+.sahne::after {
+  content: ""; position: absolute; inset: 0; transition: background-color .8s;
+  background: radial-gradient(75% 85% at 16% 50%, color-mix(in srgb, var(--derin) var(--golge, 72%), transparent), transparent 75%);
+}
+.ic-sayfa .sahne::after { background-color: color-mix(in srgb, var(--derin) 48%, transparent); }
+
+/* Metro haritası */
+.hat { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-width: 15; stroke-dasharray: 1000; animation: hat-ciz 2.6s var(--ease) both; animation-delay: calc(var(--i) * .16s); }
+.hat-tren { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34 966; animation: hat-git var(--sure) linear infinite; animation-delay: calc(var(--i) * -1.7s); }
+.hat-durak { fill: #fff; stroke: var(--derin); stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: durak-ac .6s cubic-bezier(.3, 1.8, .5, 1) both, durak-nefes 3.2s ease-in-out infinite; animation-delay: calc(.9s + var(--i) * .07s), calc(2s + var(--i) * .3s); }
+@keyframes hat-ciz { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes hat-git { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes durak-ac { from { transform: scale(0); } }
+@keyframes durak-nefes { 50% { transform: scale(1.28); } }
+
+/* ---------- Giriş ekranı ---------- */
+[data-tema] .grad {
+  display: inline-block; padding-bottom: .12em; margin-bottom: -.12em;
+  color: transparent; background: var(--baslik) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text;
+  animation: renk-ak 7s linear infinite, harf-gel .9s var(--ease) .35s both;
+}
+[data-tema="harita"] .grad { background-size: 100% 100%; }
+@keyframes renk-ak { to { background-position: -220% 0; } }
+[data-tema] .harf { display: inline-block; animation: harf-gel .8s var(--ease) both; animation-delay: calc(var(--i) * .045s); }
+@keyframes harf-gel { from { opacity: 0; transform: translateX(-.7em) skewX(18deg); } }
+[data-tema] .auth-brand .lead { color: #fff; }
+[data-tema] .logo-mark { background: var(--dugme) 0 0 / 220% 100%; animation: renk-ak 7s linear infinite; }
+[data-tema] .logo-mark.big { animation: renk-ak 7s linear infinite, float 5s ease-in-out infinite; }
+[data-tema] .mini-line::before { height: 5px; opacity: 1; background: linear-gradient(90deg, var(--r1), var(--r2), var(--r3), var(--r4)); }
+
+/* Kartın çevresinde dolaşan ışık */
+[data-tema] .auth-card { border-color: transparent; }
+[data-tema] .auth-card::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 28px; padding: 2.5px; pointer-events: none;
+  background: conic-gradient(from var(--aci), var(--r1), var(--r2), var(--r3), rgba(255,255,255,.18) 50%, rgba(255,255,255,.18) 75%, var(--r1));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: isik-don 6s linear infinite;
+}
+@keyframes isik-don { to { --aci: 360deg; } }
+[data-tema] .tab.active { color: var(--k0); }
+[data-tema] .tab-ink { background: var(--ice); border-color: transparent; }
+
+[data-tema] .btn.primary { background: var(--dugme) 0 0 / 220% 100%; color: var(--k0); transition: transform .25s var(--ease), background-position .7s var(--ease); }
+[data-tema] .btn.primary:hover { background: var(--dugme) -110% 0 / 220% 100%; }
+[data-tema] .btn.primary:not(:disabled)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.65) 50%, transparent 65%);
+  animation: parla 4.5s ease-in-out 1.5s infinite;
+}
+@keyframes parla { 0%, 65% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/* ---------- Anasayfa (yolculuk) ---------- */
+[data-tema] .topbar { background: color-mix(in srgb, var(--k1) 78%, transparent); }
+[data-tema] .stage { background: color-mix(in srgb, var(--k2) 88%, transparent); }
+[data-tema] .lm-progress { background: linear-gradient(90deg, var(--r1), var(--r2), var(--r3), var(--r1)) 0 0 / 300px 100%; animation: hat-ak 3s linear infinite; }
+@keyframes hat-ak { to { background-position: 300px 0; } }
+[data-tema] .tl-rail { background: linear-gradient(90deg, var(--r1), var(--r2), var(--r3)); }
+[data-tema] .st-header h2 { width: fit-content; padding-bottom: .1em; color: transparent; background: linear-gradient(100deg, #fff 35%, var(--accent) 50%, #fff 65%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: baslik-isik 2.2s var(--ease) 1s both; }
+@keyframes baslik-isik { from { background-position: 100% 0; } to { background-position: 0 0; } }
+[data-tema] :is(.chip, .pc-stack span) { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: #fff; }
+[data-tema] .chip:hover { background: var(--accent); color: var(--k0); }
+[data-tema] :is(.st-body p, .terminal pre) { color: color-mix(in oklab, #fff 90%, var(--kalk)); }
+[data-tema] .platform-floor .p-name { color: #fff; }
+[data-tema] .logout-btn { color: #fff; }
+
+/* ---------- Ekranlar arası geçiş ---------- */
+.gecis { position: fixed; inset: 0; z-index: 90; display: none; pointer-events: none; }
+.gecis.kapan, .gecis.acil { display: block; }
+.gecis i { position: absolute; animation: .62s cubic-bezier(.7, 0, .2, 1) both; animation-delay: calc(var(--n) * .055s); }
+.gecis i:nth-child(5n+1) { --n: 0; background: var(--r1); } .gecis i:nth-child(5n+2) { --n: 1; background: var(--r2); }
+.gecis i:nth-child(5n+3) { --n: 2; background: var(--r3); } .gecis i:nth-child(5n+4) { --n: 3; background: var(--r4); }
+.gecis i:nth-child(5n) { --n: 4; background: var(--r5); }
+/* Gün batımı: renk dalgaları alttan yükselir */
+[data-tema="gunbatimi"] .gecis i { inset: -20vh -10vw; border-radius: 50% 50% 0 0 / 12% 12% 0 0; }
+[data-tema="gunbatimi"] .kapan i { animation-name: dalga-gel; } [data-tema="gunbatimi"] .acil i { animation-name: dalga-git; }
+@keyframes dalga-gel { from { transform: translateY(125%); } }
+@keyframes dalga-git { to { transform: translateY(-125%); } }
+/* Neon: tünelin ucundaki ışık büyür */
+[data-tema="neon"] .gecis i { inset: 0; }
+[data-tema="neon"] .kapan i { animation-name: isik-buyu; } [data-tema="neon"] .acil i { animation-name: isik-sil; }
+@keyframes isik-buyu { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+@keyframes isik-sil { from { clip-path: circle(75% at 50% 50%); } to { clip-path: circle(0 at 50% 50%); } }
+/* Harita: beş hat yan yana geçer */
+[data-tema="harita"] .gecis i { left: -2%; width: 104%; height: 20.5%; top: calc(var(--n) * 20%); }
+[data-tema="harita"] .gecis i:nth-child(5) { background: var(--kalk); }
+[data-tema="harita"] .kapan i { animation-name: hat-gel; } [data-tema="harita"] .acil i { animation-name: hat-gec; }
+@keyframes hat-gel { from { transform: translateX(-102%); } }
+@keyframes hat-gec { to { transform: translateX(102%); } }
+/* Buzlu cam: vagon kapısı gibi dikey camlar kapanır */
+[data-tema="cam"] .gecis i { top: 0; bottom: 0; width: 20.5%; left: calc(var(--n) * 20%); transform-origin: left; }
+[data-tema="cam"] .kapan i { animation-name: cam-gel; } [data-tema="cam"] .acil i { animation-name: cam-git; transform-origin: right; }
+@keyframes cam-gel { from { transform: scaleX(0); } }
+@keyframes cam-git { to { transform: scaleX(0); } }
+
+@media (max-width: 860px) {
+  .sahne svg { opacity: .4; }
+  .sahne::after { background: linear-gradient(color-mix(in srgb, var(--derin) 62%, transparent), color-mix(in srgb, var(--derin) 25%, transparent)); }
+}
