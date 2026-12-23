@@ -65,6 +65,7 @@
     ad: r.ad,
     soyad: r.soyad,
     cinsiyet: r.cinsiyet,
+    avatar: r.avatar ?? null,
     ticket: String(r.bilet_no).padStart(4, "0"),
     createdAt: r.kayit_tarihi
   });
@@ -108,7 +109,7 @@
       if (!this.remote) return;
       try {
         const rows = await Remote.request(
-          "yolcular?select=id,ad,soyad,cinsiyet,bilet_no,kayit_tarihi&order=kayit_tarihi.asc&limit=500"
+          "yolcular?select=id,ad,soyad,cinsiyet,avatar,bilet_no,kayit_tarihi&order=kayit_tarihi.asc&limit=500"
         );
         this.save(rows.map(fromRow));
       } catch (e) {
@@ -117,9 +118,9 @@
     },
 
     /** Yeni yolcu kaydı. Aynı isim varsa "EXISTS" hatası fırlatır. */
-    async register(ad, soyad, cinsiyet) {
+    async register(ad, soyad, cinsiyet, avatar) {
       if (this.remote) {
-        const row = await Remote.rpc("yolcu_kayit", { p_ad: ad, p_soyad: soyad, p_cinsiyet: cinsiyet });
+        const row = await Remote.rpc("yolcu_kayit_avatar", { p_ad: ad, p_soyad: soyad, p_cinsiyet: cinsiyet, p_avatar: avatar });
         const user = fromRow(row);
         this.upsertLocal(user);
         return user;
@@ -127,12 +128,18 @@
       if (this.find(ad, soyad)) { const e = new Error("EXISTS"); e.code = "EXISTS"; throw e; }
       const user = {
         id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        ad, soyad, cinsiyet,
+        ad, soyad, cinsiyet, avatar,
         ticket: String(this.users().length + 1).padStart(4, "0"),
         createdAt: new Date().toISOString()
       };
       this.upsertLocal(user);
       return user;
+    },
+
+    /** Yolcunun avatarını değiştirir. */
+    async setAvatar(user, avatar) {
+      if (this.remote) await Remote.rpc("yolcu_avatar_sec", { p_id: user.id, p_avatar: avatar });
+      this.upsertLocal({ ...user, avatar });
     },
 
     /** Ad + soyad ile giriş. Bulunamazsa null döner. */
@@ -169,9 +176,11 @@
      1) GİRİŞ / KAYIT
      ======================================================= */
   function initAuth() {
-    $$(".gc-avatar").forEach((el) => {
-      el.innerHTML = passengerAvatar(el.dataset.avatar, el.dataset.avatar === "kadin" ? "peron" : "yolcu", true);
-    });
+    // Cinsiyet değişince o cinsiyetin avatarları listelenir
+    let picked;
+    const listAvatars = () => { picked = avatarPicker($("#register-avatar"), $("#form-register").cinsiyet.value); };
+    $$("#form-register [name=cinsiyet]").forEach((r) => r.addEventListener("change", listAvatars));
+    listAvatars();
 
     const setTab = (name) => {
       $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
@@ -202,9 +211,10 @@
       const btn = f.querySelector("button[type=submit]");
       setBusy(btn, true);
       try {
-        const user = await Store.register(cap(ad), cap(soyad), cinsiyet);
+        const user = await Store.register(cap(ad), cap(soyad), cinsiyet, picked.value);
         Store.setSession(user.id);
         f.reset();
+        listAvatars();
         toast(`Hoş geldin ${user.ad}! Yolcu kartın hazır.`);
         goPlatform();
       } catch (err) {
@@ -267,6 +277,7 @@
     showScreen("screen-platform");
     const train = $("#platform-train");
     const btn = $("#btn-board");
+    $("#btn-avatar").disabled = true;
     const status = $("#db-status");
     const announce = $("#platform-announce");
 
@@ -288,6 +299,7 @@
     announce.textContent = "Kapılar açıldı. Matematikten Kodlamaya hattına hoş geldiniz.";
     btn.disabled = false;
     train.classList.add("boardable");
+    $("#btn-avatar").disabled = false;
     btn.focus({ preventScroll: true });
   }
 
@@ -300,7 +312,7 @@
     const fig = (u, isMe) => `
       <div class="passenger ${isMe ? "me" : ""}" style="--delay:${(Math.random() * 1.5).toFixed(2)}s">
         ${isMe ? '<span class="you-tag">Sen</span>' : ""}
-        ${passengerAvatar(u.cinsiyet, u.ad + u.soyad, isMe)}
+        ${passengerAvatar(u, isMe)}
         <span class="p-name">${esc(u.ad)} ${esc(u.soyad.charAt(0))}.</span>
       </div>`;
 
@@ -314,6 +326,36 @@
     makeTurnable(mine);
   }
 
+  /** Perondaki "Avatarı Değiştir" penceresi */
+  function initAvatarDialog() {
+    const dialog = $("#avatar-dialog");
+    const save = $("#avatar-save");
+    const msg = $("#avatar-msg");
+    let picked;
+    $("#btn-avatar").addEventListener("click", () => {
+      const me = Store.current();
+      if (!me) return;
+      msg.textContent = "";
+      picked = avatarPicker($("#dialog-avatar"), me.cinsiyet, avatarIndex(me));
+      dialog.showModal();
+    });
+    $("#avatar-cancel").addEventListener("click", () => dialog.close());
+    save.addEventListener("click", async () => {
+      setBusy(save, true);
+      try {
+        await Store.setAvatar(Store.current(), picked.value);
+        renderPassengers(Store.current());
+        dialog.close();
+        toast("Avatarın değişti.");
+      } catch (err) {
+        showMsg(msg, "Bağlantı sorunu oluştu, lütfen tekrar dene.");
+        console.error(err);
+      } finally {
+        setBusy(save, false);
+      }
+    });
+  }
+
   /** Trene biner. door verilirse o kapıdan, verilmezse ön vagonun kapısından. */
   async function board(door) {
     const btn = $("#btn-board");
@@ -321,6 +363,7 @@
     if (btn.disabled || !train.classList.contains("boardable")) return;
     btn.disabled = true;
     train.classList.remove("boardable");
+    $("#btn-avatar").disabled = true;
     const me = $(".passenger.me");
     const announce = $("#platform-announce");
 
@@ -351,7 +394,7 @@
     const me = Store.current();
     if (!me) return logout();
 
-    $("#uc-avatar").innerHTML = badgeAvatar(me.cinsiyet, me.ad + me.soyad);
+    $("#uc-avatar").innerHTML = badgeAvatar(me);
     $("#uc-name").textContent = `${me.ad} ${me.soyad}`;
     $("#uc-role").textContent = `Yolcu kartı #${me.ticket} · ${me.cinsiyet === "kadin" ? "Kadın" : "Erkek"} yolcu`;
 
@@ -677,7 +720,7 @@
               <ul class="cm-list">
                 ${users.slice(-12).reverse().map((u) => `
                   <li class="${me && u.id === me.id ? "me" : ""}">
-                    <span class="cm-av">${badgeAvatar(u.cinsiyet, u.ad + u.soyad)}</span>
+                    <span class="cm-av">${badgeAvatar(u)}</span>
                     <span>${esc(u.ad)} ${esc(u.soyad)}</span>
                     <small>${u.cinsiyet === "kadin" ? "Kadın" : "Erkek"}</small>
                   </li>`).join("")}
@@ -802,6 +845,7 @@
 
   /* ---------------- Başlat ---------------- */
   initAuth();
+  initAvatarDialog();
   $("#btn-board").addEventListener("click", () => board());
   $("#platform-train").addEventListener("click", (e) => board(e.target.closest(".car-door")));
   $("#btn-logout").addEventListener("click", logout);

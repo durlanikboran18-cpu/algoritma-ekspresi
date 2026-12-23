@@ -17,7 +17,7 @@ Tren temalı, interaktif portföy sitesi.
 - `assets/` – deniz (Hakkımda), park (Son Durak) ve PitchLab görselleri
 
 ## Akış
-1. Ad, soyad ve cinsiyet ile kayıt ol (ya da ad + soyad ile giriş yap).
+1. Ad, soyad, cinsiyet ve 12 avatardan biriyle kayıt ol (ya da ad + soyad ile giriş yap).
 2. Perondaki yolcular arasında bekle; tren gelir, kapılar açılır, "Trene Bin" ya da trenin kapısına tıkla.
 3. Hat haritasından istediğin durağı seç: Hakkımda → Projeler → Yetenekler → İletişim → Örnek Proje (PitchLab) → Son Durak.
 4. Klavyede ← / → ok tuşlarıyla da duraklar arasında gezebilirsin.
@@ -25,7 +25,7 @@ Tren temalı, interaktif portföy sitesi.
 ## Veritabanı (Supabase)
 Kayıt olan ve giriş yapan herkes Supabase veritabanında tutulur.
 1. supabase.com'da ücretsiz bir proje aç.
-2. SQL Editor'de `supabase/kurulum.sql` dosyasının içeriğini çalıştır.
+2. SQL Editor'de önce `supabase/kurulum.sql`, sonra `supabase/avatar-secimi.sql` dosyasının içeriğini çalıştır.
 3. Project Settings → API sayfasındaki **Project URL** ve **anon public** anahtarını `js/config.js` içine yaz.
 
 Kimlerin girdiğini görmek için Supabase panelinde **Table Editor**'den

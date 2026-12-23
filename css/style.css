@@ -260,8 +260,8 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-sp
 .gender-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-bottom: 1rem; }
 .gender-card input { position: absolute; opacity: 0; pointer-events: none; }
 .gc-inner {
-  display: flex; align-items: center; gap: .9rem;
-  padding: .7rem 1rem;
+  display: flex; align-items: center; justify-content: center;
+  padding: .55rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: rgba(0,0,0,.25);
@@ -269,15 +269,13 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-sp
   transition: all .3s var(--ease);
 }
 .gc-inner span { font-weight: 600; }
-.gc-avatar { width: 60px; height: 120px; flex: none; transition: transform .4s var(--ease); }
 .gender-card:hover .gc-inner { border-color: var(--border-strong); }
 .gender-card input:checked + .gc-inner {
   border-color: var(--accent);
   background: rgba(148,184,223,.08);
   box-shadow: 0 0 0 4px rgba(148,184,223,.1);
 }
-.gender-card input:checked + .gc-inner .gc-avatar { transform: translateY(-2px) scale(1.04); }
-.gender-card input:focus-visible + .gc-inner { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gender-card input:checked + .gc-inner .gender-card input:focus-visible + .gc-inner { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .form-msg { min-height: 1.3rem; margin: .2rem 0 .8rem; color: var(--danger); font-size: .86rem; }
 .form-msg.shake { animation: shake .4s; }
@@ -498,7 +496,6 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-sp
 }
 .av3d.still { background-size: contain; background-position: center; }
 .av3d.spin { animation: av-spin 1.6s steps(24, jump-none) 1; }
-.gender-card:hover .av3d { animation: av-spin 2.4s steps(24, jump-none) infinite; }
 @keyframes av-spin { from { background-position: 0 0; } to { background-position: 100% 0; } }
 
 /* Trene tıklayarak binme */
@@ -1134,9 +1131,37 @@ a.project-card:focus-visible, a.br-screen:focus-visible { outline: 2px solid var
   .auth-wrap > * { min-width: 0; }
   .gender-pick { gap: .6rem; }
   .gc-inner { gap: .5rem; padding: .6rem .5rem; justify-content: center; }
-  .gc-avatar { width: 46px; height: 92px; }
-  .track-zone { min-height: 230px; }
+    .track-zone { min-height: 230px; }
   .passenger .av3d { width: 48px; height: 96px; }
   .passenger.me { width: 66px; }
   .passenger.me .av3d { width: 66px; height: 132px; }
 }
+
+/* Avatar seçici (kayıt formu ve perondaki pencere) */
+.avatar-picker { display: flex; align-items: center; gap: 1rem; }
+.ap-preview { flex: none; width: 66px; height: 132px; cursor: grab; touch-action: pan-y; }
+.ap-preview:active { cursor: grabbing; }
+.ap-grid { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
+.ap-item {
+  padding: 0; aspect-ratio: 1; border-radius: 50%; overflow: hidden; cursor: pointer;
+  border: 2px solid var(--border-strong); background: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.ap-item img { width: 100%; height: 100%; }
+.ap-item:hover { border-color: var(--accent-2); }
+.ap-item[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(148,184,223,.3); }
+.ap-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.platform-actions { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: flex-end; }
+.avatar-dialog {
+  width: min(560px, calc(100vw - 2rem)); padding: 1.6rem;
+  color: var(--text); background: var(--surface-solid);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.avatar-dialog::backdrop { background: rgba(8, 14, 24, .7); }
+.avatar-dialog h2 { font-size: 1.3rem; margin-bottom: 1rem; }
+.avatar-dialog .ap-preview { width: 100px; height: 200px; }
+@media (max-width: 600px) {
+  .ap-grid { grid-template-columns: repeat(4, 1fr); }
+  .platform-actions { justify-content: flex-start; }
+}
+@media (max-height: 800px) and (min-width: 861px) { .auth-wrap { padding-block: 1.5rem; } }
