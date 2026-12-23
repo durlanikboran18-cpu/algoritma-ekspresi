@@ -10,13 +10,15 @@ Tren temalı, interaktif portföy sitesi.
 - `index.html` – sayfa iskeleti (giriş/kayıt, peron, yolculuk ekranları)
 - `css/style.css` – tüm tasarım ve animasyonlar
 - `js/data.js` – portföy metinleri (Hakkımda, Projeler, Yetenekler, İletişim, PitchLab). İçeriği değiştirmek için yalnızca bu dosyayı düzenle.
-- `js/avatar.js` – erkek / kadın yolcu avatarları (SVG)
+- `js/avatar.js` – 3D erkek / kadın yolcu avatarlarını gösterir ve döndürür
+- `assets/avatar/` – Blender'dan alınan avatar görüntüleri (360° dönüş, ön duruş, portre)
+- `blender/` – avatarların Blender dosyası (`avatarlar.blend`), modelleri üreten `avatar.py` ve `.glb` modelleri
 - `js/app.js` – kayıt/giriş, tren animasyonları, duraklar arası yolculuk
 - `assets/` – deniz (Hakkımda), park (Son Durak) ve PitchLab görselleri
 
 ## Akış
 1. Ad, soyad ve cinsiyet ile kayıt ol (ya da ad + soyad ile giriş yap).
-2. Perondaki yolcular arasında bekle; tren gelir, kapılar açılır, "Trene Bin".
+2. Perondaki yolcular arasında bekle; tren gelir, kapılar açılır, "Trene Bin" ya da trenin kapısına tıkla.
 3. Hat haritasından istediğin durağı seç: Hakkımda → Projeler → Yetenekler → İletişim → Örnek Proje (PitchLab) → Son Durak.
 4. Klavyede ← / → ok tuşlarıyla da duraklar arasında gezebilirsin.
 

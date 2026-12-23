@@ -1,6 +1,6 @@
 /* ==========================================================
    Algoritma Ekspresi · Uygulama mantığı
-   - Kayıt / giriş (localStorage)
+   - Kayıt / giriş (Supabase ya da localStorage)
    - Peron ve trene binme animasyonu
    - Hat haritası, yolculuk ve istasyon içerikleri
    ========================================================== */
@@ -170,7 +170,7 @@
      ======================================================= */
   function initAuth() {
     $$(".gc-avatar").forEach((el) => {
-      el.innerHTML = passengerSVG(el.dataset.avatar, el.dataset.avatar === "kadin" ? "ayse" : "ali");
+      el.innerHTML = passengerAvatar(el.dataset.avatar, el.dataset.avatar === "kadin" ? "peron" : "yolcu", true);
     });
 
     const setTab = (name) => {
@@ -224,7 +224,7 @@
       const btn = f.querySelector("button[type=submit]");
       setBusy(btn, true);
       try {
-        const user = await Store.login(f.ad.value, f.soyad.value);
+        const user = await Store.login(cap(f.ad.value), cap(f.soyad.value));
         if (!user) return showMsg(msg, "Bu isimle kayıtlı yolcu bulunamadı. Önce kayıt olmalısın.");
         Store.setSession(user.id);
         f.reset();
@@ -287,6 +287,7 @@
     train.classList.add("doors-open");
     announce.textContent = "Kapılar açıldı. Matematikten Kodlamaya hattına hoş geldiniz.";
     btn.disabled = false;
+    train.classList.add("boardable");
     btn.focus({ preventScroll: true });
   }
 
@@ -299,7 +300,7 @@
     const fig = (u, isMe) => `
       <div class="passenger ${isMe ? "me" : ""}" style="--delay:${(Math.random() * 1.5).toFixed(2)}s">
         ${isMe ? '<span class="you-tag">Sen</span>' : ""}
-        ${passengerSVG(u.cinsiyet, u.ad + u.soyad)}
+        ${passengerAvatar(u.cinsiyet, u.ad + u.soyad, isMe)}
         <span class="p-name">${esc(u.ad)} ${esc(u.soyad.charAt(0))}.</span>
       </div>`;
 
@@ -307,18 +308,32 @@
       `<div class="p-group">${left.map((u) => fig(u, false)).join("")}</div>` +
       fig(me, true) +
       `<div class="p-group">${right.map((u) => fig(u, false)).join("")}</div>`;
+
+    const mine = $(".passenger.me .av3d", wrap);
+    mine.classList.add("spin");
+    makeTurnable(mine);
   }
 
-  async function board() {
+  /** Trene biner. door verilirse o kapıdan, verilmezse ön vagonun kapısından. */
+  async function board(door) {
     const btn = $("#btn-board");
-    btn.disabled = true;
-    const me = $(".passenger.me");
     const train = $("#platform-train");
+    if (btn.disabled || !train.classList.contains("boardable")) return;
+    btn.disabled = true;
+    train.classList.remove("boardable");
+    const me = $(".passenger.me");
     const announce = $("#platform-announce");
 
+    // Avatar arkasını döner ve kapıya yürür
+    const from = $(".av3d", me).getBoundingClientRect();
+    const to = (door || $(".main-door", train)).getBoundingClientRect();
+    me.style.setProperty("--bx", `${to.left + to.width / 2 - (from.left + from.width / 2)}px`);
+    me.style.setProperty("--by", `${to.bottom - from.bottom}px`);
+    $(".av3d", me).classList.remove("spin");
+    setAvatarFrame($(".av3d", me), AVATAR_FRAMES / 2);
     me.classList.add("boarding");
     announce.textContent = "Yolcu trene bindi. Kapılar kapanıyor…";
-    await wait(T(900));
+    await wait(T(1100));
     train.classList.remove("doors-open");
     await wait(T(700));
     $("#db-status").textContent = "KALKIYOR";
@@ -336,7 +351,7 @@
     const me = Store.current();
     if (!me) return logout();
 
-    $("#uc-avatar").innerHTML = badgeSVG(me.cinsiyet, me.ad + me.soyad);
+    $("#uc-avatar").innerHTML = badgeAvatar(me.cinsiyet, me.ad + me.soyad);
     $("#uc-name").textContent = `${me.ad} ${me.soyad}`;
     $("#uc-role").textContent = `Yolcu kartı #${me.ticket} · ${me.cinsiyet === "kadin" ? "Kadın" : "Erkek"} yolcu`;
 
@@ -527,7 +542,7 @@
         <p class="lead reveal" style="--d:1">Atölyede şu an üzerinde çalıştığım üç proje var: biri sahada, biri teoride, biri hikâyede.</p>
         <div class="project-grid">
           ${CONTENT.projects.map((p, i) => `
-            <article class="project-card reveal tilt" style="--d:${2 + i}">
+            <${p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener"` : "article"} class="project-card reveal tilt" style="--d:${2 + i}">
               <div class="pc-top">
                 <span class="pc-icon">${p.icon}</span>
                 <span class="pc-tag ${p.status}">${esc(p.tag)}</span>
@@ -535,8 +550,9 @@
               <h3>${esc(p.title)}</h3>
               <p>${esc(p.text)}</p>
               <div class="pc-stack">${p.stack.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
+              ${p.url ? '<span class="pc-link">Siteye git ↗</span>' : ""}
               <span class="pc-glow"></span>
-            </article>`).join("")}
+            </${p.url ? "a" : "article"}>`).join("")}
         </div>`;
     },
 
@@ -617,7 +633,7 @@
           </div>
           <div class="browser reveal" style="--d:3">
             <div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">pitchlab · ana sayfa</span></div>
-            <div class="br-screen"><img src="assets/pitchlab.jpg" alt="PitchLab web sitesinin ana sayfa ekran görüntüsü" loading="lazy"></div>
+            <${p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener" title="PitchLab sitesini aç"` : "div"} class="br-screen"><img src="assets/pitchlab.jpg" alt="PitchLab web sitesinin ana sayfa ekran görüntüsü" loading="lazy"></${p.url ? "a" : "div"}>
           </div>
         </div>
         <div class="modes">
@@ -661,7 +677,7 @@
               <ul class="cm-list">
                 ${users.slice(-12).reverse().map((u) => `
                   <li class="${me && u.id === me.id ? "me" : ""}">
-                    <span class="cm-av">${badgeSVG(u.cinsiyet, u.ad + u.soyad)}</span>
+                    <span class="cm-av">${badgeAvatar(u.cinsiyet, u.ad + u.soyad)}</span>
                     <span>${esc(u.ad)} ${esc(u.soyad)}</span>
                     <small>${u.cinsiyet === "kadin" ? "Kadın" : "Erkek"}</small>
                   </li>`).join("")}
@@ -786,7 +802,8 @@
 
   /* ---------------- Başlat ---------------- */
   initAuth();
-  $("#btn-board").addEventListener("click", board);
+  $("#btn-board").addEventListener("click", () => board());
+  $("#platform-train").addEventListener("click", (e) => board(e.target.closest(".car-door")));
   $("#btn-logout").addEventListener("click", logout);
   (async () => {
     await Store.refresh();

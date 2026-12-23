@@ -11,6 +11,9 @@ const OWNER = {
   githubUser: "BoranDur"
 };
 
+// Futbol sitesinin adresi. Boş bırakılırsa kart ve resim tıklanamaz.
+const PITCHLAB_URL = "";
+
 const STATIONS = [
   {
     id: "hakkimda",
@@ -18,7 +21,7 @@ const STATIONS = [
     title: "Hakkımda",
     alias: "Kökler İstasyonu",
     symbol: "∑",
-    color: "#38bdf8"
+    color: "#94b8df"
   },
   {
     id: "projeler",
@@ -26,7 +29,7 @@ const STATIONS = [
     title: "Projeler",
     alias: "Atölye Kavşağı",
     symbol: "λ",
-    color: "#a78bfa"
+    color: "#94b8df"
   },
   {
     id: "yetenekler",
@@ -34,7 +37,7 @@ const STATIONS = [
     title: "Yetenekler",
     alias: "Fonksiyon Meydanı",
     symbol: "ƒ",
-    color: "#34d399"
+    color: "#94b8df"
   },
   {
     id: "iletisim",
@@ -42,7 +45,7 @@ const STATIONS = [
     title: "İletişim",
     alias: "Sinyal Kulesi",
     symbol: "@",
-    color: "#f472b6"
+    color: "#94b8df"
   },
   {
     id: "ornek",
@@ -50,7 +53,7 @@ const STATIONS = [
     title: "Örnek Proje",
     alias: "PitchLab Stadyumu",
     symbol: "⚽",
-    color: "#f5b544"
+    color: "#94b8df"
   },
   {
     id: "son",
@@ -58,7 +61,7 @@ const STATIONS = [
     title: "Son Durak",
     alias: "Park Terminali",
     symbol: "∞",
-    color: "#e2e8f0"
+    color: "#94b8df"
   }
 ];
 
@@ -94,7 +97,8 @@ const CONTENT = {
       text:
         "Futbol ve futbolcular hakkında kapsamlı bir web sitesi geliştiriyorum. Geliştirme aşamasında; tamamlandığında yayınlamayı planlıyorum.",
       stack: ["HTML", "CSS", "JavaScript", "Python"],
-      icon: "⚽"
+      icon: "⚽",
+      url: PITCHLAB_URL
     },
     {
       tag: "Araştırma",
@@ -138,6 +142,7 @@ const CONTENT = {
 
   pitchlab: {
     title: "PitchLab",
+    url: PITCHLAB_URL,
     subtitle: "Küresel Futbol Oyunları & Ansiklopedi",
     text:
       "Dünyadaki futbolcuları, kulüpleri ve ülkeleri canlı veriyle bir araya getiren; oyun modları ve ansiklopedi bölümüyle futbolu interaktif bir deneyime dönüştüren örnek web projem.",
