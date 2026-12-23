@@ -6,6 +6,8 @@ import {
   NeutralToneMapping, RepeatWrapping, Scene, SRGBColorSpace, Vector3, WebGLCubeRenderTarget, WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { createCity } from "./ankara3d.js";
+import { pickPixelRatio } from "./kalite.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 const LIGHT = 4;                       // metro.py köşe renklerini karekök(ışık / 4) olarak kaydeder
@@ -226,10 +228,14 @@ async function create(host, { stops = [], onLayout } = {}) {
     renderer.render(main, camera);
   }
 
+  trainX = 0;                          // ölçüm en dolu kareyle yapılır
+  const ratio = pickPixelRatio(renderer, draw);
+  trainX = FAR;
+
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Alttaki düğme şeridi sahneyi örttüğü için görüntü biraz yukarı kaydırılır
@@ -293,4 +299,4 @@ async function create(host, { stops = [], onLayout } = {}) {
   };
 }
 
-window.Metro3D = { create };
+window.Metro3D = { create, createCity };

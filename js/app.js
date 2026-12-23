@@ -294,7 +294,20 @@
   }
 
   // Biletini dolduran yolcu beklemesin diye 3D sahne arka planda hazırlanır
-  window.addEventListener("load", () => setTimeout(loadMetro, 1200));
+  window.addEventListener("load", () => setTimeout(() => loadMetro().then((m) => m && loadCity()), 1200));
+
+  /** Duraklar arasında camdan görünen gece Ankara'sı. 3D açılamazsa çizim manzara kalır. */
+  let city = null;
+  async function loadCity() {
+    try {
+      city = await Metro3D.createCity($("#wv-city"), STATIONS.length);
+      $("#window-view").classList.add("has-city");
+    } catch (err) {
+      city = null;
+      $("#wv-city").innerHTML = "";
+      console.warn("3D manzara açılamadı, düz çizim kullanılıyor.", err);
+    }
+  }
 
   /** 3D kapıların ekrandaki yerine görünmez tıklama alanları koyar */
   function placeDoors({ doors, body }) {
@@ -526,7 +539,8 @@
 
     const target = STATIONS[index];
     const distance = Math.abs(index - state.current);
-    const duration = T(Math.min(1500 + distance * 650, 4800));
+    // 3D manzara görülebilsin diye yolculuk biraz daha uzun sürer
+    const duration = T(city ? Math.min(2600 + distance * 500, 5200) : Math.min(1500 + distance * 650, 4800));
 
     $$(".lm-station").forEach((li) => li.classList.remove("active", "target"));
     $$(".lm-station")[index + 1].classList.add("target");
@@ -550,6 +564,7 @@
     $("#wv-next").textContent = `${target.title} · ${target.alias}`;
     $("#wv-eta").textContent = `${distance} durak · ${(duration / 1000).toFixed(1)} sn`;
     const wv = $("#window-view");
+    city?.travel(state.current, index, duration + T(500));
     wv.classList.add("visible", "moving");
     setLED(`Sonraki durak: ${target.title} — ${target.alias}  •  Matematikten Kodlamaya hattı  •  Next stop: ${target.title}`);
     positionTrain(index, duration);

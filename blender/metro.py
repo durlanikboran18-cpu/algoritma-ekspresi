@@ -500,4 +500,5 @@ def main(argv):
     print("KOSE", sum(len(o.data.vertices) for o in objs))
 
 
-main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+if __name__ == "__main__":
+    main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])

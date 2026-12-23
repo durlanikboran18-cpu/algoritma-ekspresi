@@ -14,6 +14,7 @@ Tren temalı, interaktif portföy sitesi.
 - `assets/avatar/` – Blender'dan alınan avatar görüntüleri (360° dönüş, ön duruş, portre)
 - `blender/` – avatarların Blender dosyası (`avatarlar.blend`), modelleri üreten `avatar.py` ve `.glb` modelleri
 - `js/metro3d.js`, `assets/metro/model.js` – perondaki 3D metro (three.js). Elle düzenlenmez; kaynağı `kaynak/metro3d.js` ve `blender/metro.py`, derlemesi `kaynak/derle.sh`. Tarayıcı 3D çizemezse düz çizim tren görünür.
+- `assets/metro/ankara.js` – duraklar arasında camdan görünen 3D gece Ankara'sı (Kocatepe Camii, Atakule); kaynağı `blender/ankara.py` ve `kaynak/ankara3d.js`
 - `blender/metro.blend`, `metro.glb` – metro ve peronun Blender modeli
 - `js/app.js` – kayıt/giriş, tren animasyonları, duraklar arası yolculuk
 - `assets/` – deniz (Hakkımda), park (Son Durak) ve PitchLab görselleri
